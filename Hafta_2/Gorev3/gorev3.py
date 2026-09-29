@@ -5,7 +5,7 @@ import numpy as np
 N = 4 
 
 # Resmi bir önceki Görev 2 klasöründen çekiyoruz, tekrar kopyalamana gerek yok!
-dosya_adi = "Hafta2_Gorev2/pexels-m-e-r-v-e-42708268-32370611.jpg"
+dosya_adi = "Hafta_2/Gorev2/pexels-m-e-r-v-e-42708268-32370611.jpg"
 img = cv2.imread(dosya_adi, cv2.IMREAD_GRAYSCALE)
 
 if img is None:
@@ -51,8 +51,8 @@ else:
     cv2.imshow("Birlestirilmis: Carpma", sonuc_carp)
 
     # Çıktıları bu sefer direkt Görev 3 klasörünün içine kaydediyoruz
-    cv2.imwrite("Hafta2_Gorev3/parcali_bolme.jpeg", sonuc_bol)
-    cv2.imwrite("Hafta2_Gorev3/parcali_carpma.jpeg", sonuc_carp)
+    cv2.imwrite("Hafta_2/Gorev3/parcali_bolme.jpeg", sonuc_bol)
+    cv2.imwrite("Hafta_2/Gorev3/parcali_carpma.jpeg", sonuc_carp)
 
     print("İşlem tamamlandı, resim birleştirildi!")
     cv2.waitKey(0)

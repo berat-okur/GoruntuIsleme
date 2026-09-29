@@ -4,7 +4,7 @@ import numpy as np
 # N değerini (parça sayısını) belirliyoruz
 N = 4 
 
-dosya_adi = "Hafta2_Gorev2/pexels-m-e-r-v-e-42708268-32370611.jpg"
+dosya_adi = "Hafta_2/Gorev2/pexels-m-e-r-v-e-42708268-32370611.jpg"
 img = cv2.imread(dosya_adi, cv2.IMREAD_GRAYSCALE)
 
 if img is None:
@@ -46,8 +46,8 @@ else:
     cv2.imshow("Parcali Esitlenmis (N=4)", img_esitlenmis_parcali)
     
     # Çıktıları klasöre kaydet
-    cv2.imwrite("Hafta2_Gorev4/esitlenmis_tam.jpeg", img_esitlenmis_tam)
-    cv2.imwrite("Hafta2_Gorev4/esitlenmis_parcali.jpeg", img_esitlenmis_parcali)
+    cv2.imwrite("Hafta_2/Gorev4/esitlenmis_tam.jpeg", img_esitlenmis_tam)
+    cv2.imwrite("Hafta_2/Gorev4/esitlenmis_parcali.jpeg", img_esitlenmis_parcali)
 
     print("Histogram eşitleme işlemi tamamlandı! Değişen resimler ekranda.")
     cv2.waitKey(0)

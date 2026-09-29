@@ -17,7 +17,7 @@ Most exercises are written in **C++ with OpenCV**. Some include **CUDA** version
 
 | Week | Folder | Topics | Language |
 |---|---|---|---|
-| 2 | `Hafta2_Gorev1-4` | Reading images, grayscale, splitting an image into blocks, global vs. block-wise histogram equalization | Python |
+| 2 | `Hafta_2` | Reading images, grayscale, splitting an image into blocks, global vs. block-wise histogram equalization | Python |
 | 3 | `Hafta3` | Linear contrast stretching and pixel-level operations with OpenCV | Java |
 | 3 | `Hafta_3_Odevler_Cpp_Cuda` | Linear scaling, histogram equalization, 3×3 mean filter, 5×5 median filter (CPU vs. CUDA) | C++, CUDA |
 | 4 | `Hafta4` | Edge detection: Prewitt, Sobel, Laplacian, LoG, Canny | C++ |

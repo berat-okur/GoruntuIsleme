@@ -1,7 +1,7 @@
 import cv2
 
 # Resmi okutuyoruz (Dosya adının klasördekiyle birebir aynı olduğundan emin ol)
-dosya_adi = "Hafta2_Gorev1/BEEDF2F5-261F-4FE6-B9C3-FF0BB9C527BC_4_5005_c.jpeg"
+dosya_adi = "Hafta_2/Gorev1/BEEDF2F5-261F-4FE6-B9C3-FF0BB9C527BC_4_5005_c.jpeg"
 img = cv2.imread(dosya_adi)
 
 # Resim doğru okundu mu diye kontrol edelim
