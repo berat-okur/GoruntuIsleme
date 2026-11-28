@@ -2,3 +2,6 @@ venv/
 build/
 *.bmp
 app
+
+# macOS / editor
+.DS_Store

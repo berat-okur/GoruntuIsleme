@@ -1,0 +1,55 @@
+# 🖼️ Görüntü İşleme (Image Processing)
+
+Weekly assignments from my university **Image Processing** course at Nişantaşı University.
+Most exercises are written in **C++ with OpenCV**. Some include **CUDA** versions to compare CPU and GPU performance, and several classic algorithms are implemented from scratch.
+
+![C++](https://img.shields.io/badge/C++17-00599C?style=flat-square&logo=cplusplus&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
+![CUDA](https://img.shields.io/badge/CUDA-76B900?style=flat-square&logo=nvidia&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Java](https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
+![CMake](https://img.shields.io/badge/CMake-064F8C?style=flat-square&logo=cmake&logoColor=white)
+
+![Stereo matching results](Hafta10/sonuclar/g1_panel.png)
+*Week 10: disparity maps from OpenCV StereoBM / StereoSGBM on the Middlebury Tsukuba dataset.*
+
+## 📂 Contents
+
+| Week | Folder | Topics | Language |
+|---|---|---|---|
+| 2 | `Hafta2_Gorev1-4` | Reading images, grayscale, splitting an image into blocks, global vs. block-wise histogram equalization | Python |
+| 3 | `Hafta3` | Linear contrast stretching and pixel-level operations with OpenCV | Java |
+| 3 | `Hafta_3_Odevler_Cpp_Cuda` | Linear scaling, histogram equalization, 3×3 mean filter, 5×5 median filter (CPU vs. CUDA) | C++, CUDA |
+| 4 | `Hafta4` | Edge detection: Prewitt, Sobel, Laplacian, LoG, Canny | C++ |
+| 4 | `Hafta4_Odevler` | **Canny edge detector from scratch** (with theory notes) | C++ |
+| 5 | `Hafta5`, `Hafta_5_Odev` | Custom grayscale conversion and histogram, image comparison, pseudo-color palettes, CUDA grayscale and histogram kernels (`atomicAdd`) | C++, CUDA |
+| 6 | `hafta6` | Median filtering, Canny, standard and probabilistic Hough line transform, CUDA Hough | C++, CUDA |
+| 7 | `Hafta_7` | Signals and frequency domain: DFT, magnitude spectrum, frequency-domain filtering | C++ |
+| 9 | `hafta9` | Skin detection in RGB and YCbCr color spaces | C++ |
+| 9 | [`Hafta9_Odev`](Hafta9_Odev/README.md) | Motion-based ROI with skin detection on webcam video, red circular traffic sign detection | C++ |
+| 10 | [`Hafta10`](Hafta10/README.md) | **Stereo matching**: StereoBM/SGBM, custom block matching, SAD/SSD/ZNCC, Semi-Global Matching, sparse stereo, accuracy evaluation | C++ |
+
+## 🛠️ Build
+
+**Requirements:** a C++17 compiler, OpenCV 4 and CMake 3.10+. The CUDA exercises (`.cu` files) also need the CUDA Toolkit.
+
+Build every exercise at once with CMake:
+
+```bash
+cmake -S . -B build
+cmake --build build -j
+```
+
+Each `main.cpp` becomes its own executable, named after its folder path (for example `build/Hafta10_gorev_1`).
+
+Or build a single exercise directly:
+
+```bash
+g++ -std=c++17 -O2 Hafta4/Gorev3_Sobel/main.cpp -o sobel $(pkg-config --cflags --libs opencv4)
+```
+
+CUDA exercises:
+
+```bash
+nvcc -O2 Hafta_3_Odevler_Cpp_Cuda/Gorev5_Medyan_Filtre_5x5/main_cuda.cu -o median_cuda
+```
