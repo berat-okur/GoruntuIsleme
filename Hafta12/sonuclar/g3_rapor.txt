@@ -1,0 +1,42 @@
+Görüntü 750x530, şablon 68x68, skor haritası 683x463 = 316229 konum
+
+Fonksiyon                     süre (ms)   en büyük fark    ort. fark  göreli fark  minMaxLoc aynı mı
+my_ssd vs TM_SQDIFF                16.4              86        14.87     3.70e-06  True
+  (OpenCV)                          5.6   -> OpenCV 3x daha hızlı
+my_ncc vs TM_CCOEFF_NORMED         19.8       4.631e-05    1.842e-06     4.64e-05  True
+  (OpenCV)                          6.5   -> OpenCV 3x daha hızlı
+
+my_ssd_dongu (çift for döngüsü): 2809 konum 19 ms, tüm görüntü için tahmini 2.1 s. Vektörel sürümle en büyük fark: 2.98e-08
+
+=== fikstur_B üzerinde my_ssd ve my_ncc
+cep    durum       x    my_ssd (küçük iyi)   my_ncc (büyük iyi)
+(2,4)  dogru       540          1241841         0.960
+(1,4)  dogru       540          1247602         0.959
+(1,5)  dogru       650          1511948         0.959
+(2,3)  dogru       430          1822459         0.959
+(0,4)  dogru       540          3022780         0.952
+(3,5)  dogru       650          3627069         0.954
+(0,5)  dogru       650          3701376         0.952
+(1,2)  dogru       320          3835657         0.955
+(3,3)  dogru       430          3851069         0.955
+(0,3)  ters/egik   430          4901144         0.879
+(3,4)  kusurlu     540          5963055         0.683
+(0,2)  dogru       320          6633308         0.949
+(2,1)  dogru       210          8404204         0.949
+(1,1)  dogru       210          8451185         0.949
+(2,2)  ters/egik   320         10240160         0.492
+(3,1)  dogru       210         12005462         0.945
+(0,1)  dogru       210         12048943         0.943
+(2,0)  dogru       100         16638533         0.937
+(1,0)  dogru       100         16685826         0.938
+(3,0)  dogru       100         21118653         0.931
+(2,5)  bos         650         21401877         0.051
+(1,3)  bos         430         22071251         0.046
+(3,2)  bos         320         28059292         0.042
+(0,0)  bos         100         40784655         0.050
+
+SSD: en kötü doğru cep 21118653, en iyi doğru-olmayan cep 4901144  -> TEK EŞİKLE AYRILAMAZ
+NCC: en kötü doğru cep 0.931, en iyi doğru-olmayan cep 0.879  -> ayrılabilir
+SSD doğru cepler arası en büyük / en küçük oranı: 17.0x (NCC için: 0.960 / 0.931)
+my_ssd: en iyi 17 tespitten 12 tanesi doğru cepte
+my_ncc: en iyi 17 tespitten 17 tanesi doğru cepte

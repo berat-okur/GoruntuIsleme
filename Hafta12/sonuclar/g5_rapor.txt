@@ -1,0 +1,41 @@
+Zor video eşik taraması (doğru cevap: 14 hedef):
+| Eşik | Sayım | Doğru hedef | Kaçan hedef | Yanlış: kare pul | Yanlış: somun | Hata |
+|---|---|---|---|---|---|---|
+| 0.50 | 21 | 14 | 0 | 4 | 3 | 7 |
+| 0.55 | 21 | 14 | 0 | 4 | 3 | 7 |
+| 0.60 | 18 | 14 | 0 | 4 | 0 | 4 |
+| 0.65 | 18 | 14 | 0 | 4 | 0 | 4 |
+| 0.70 | 18 | 14 | 0 | 4 | 0 | 4 |
+| 0.75 | 14 | 14 | 0 | 0 | 0 | 0 |
+| 0.80 | 14 | 14 | 0 | 0 | 0 | 0 |
+| 0.85 | 14 | 14 | 0 | 0 | 0 | 0 |
+| 0.90 | 10 | 10 | 4 | 0 | 0 | 4 |
+
+Hedef parçaların kaçmaya başladığı ilk eşik : 0.9
+Kare pulların sayıldığı en yüksek eşik      : 0.7
+Somunların sayıldığı en yüksek eşik         : 0.55
+Hatasız sayım veren eşikler                 : [0.75, 0.8, 0.85]
+
+Kare bazlı skor dağılımı (her karede nesnenin gerçek merkezindeki TM_CCOEFF_NORMED):
+tür                n    min     %5  medyan    %95    max
+hedef parça     2097  0.874  0.884   0.953  0.978  0.980
+kare pul         587  0.700  0.703   0.707  0.710  0.714
+altıgen somun    457  0.578  0.582   0.587  0.592  0.596
+
+Fikstür şablonu (sablon_parca.png) videoda, hedef parça merkezindeki skor:
+  kolay video: medyan 0.787, max 0.793   (konveyör şablonu ile medyan 0.997)
+  zor video  : hedef min 0.613, medyan 0.706, kare pul max 0.393, somun max 0.387
+
+Fikstür şablonu ile sayım:
+| Video | Eşik | Sayım | Doğru hedef | Kaçan | Yanlış (pul/somun/diğer) |
+|---|---|---|---|---|---|
+| kolay | 0.4 | 19 | 19 | 0 | 0/0/0 |
+| kolay | 0.5 | 19 | 19 | 0 | 0/0/0 |
+| kolay | 0.6 | 19 | 19 | 0 | 0/0/0 |
+| kolay | 0.7 | 19 | 19 | 0 | 0/0/0 |
+| kolay | 0.8 | 0 | 0 | 19 | 0/0/0 |
+| zor | 0.4 | 14 | 14 | 0 | 0/0/0 |
+| zor | 0.5 | 14 | 14 | 0 | 0/0/0 |
+| zor | 0.6 | 14 | 14 | 0 | 0/0/0 |
+| zor | 0.7 | 8 | 8 | 6 | 0/0/0 |
+| zor | 0.8 | 0 | 0 | 14 | 0/0/0 |

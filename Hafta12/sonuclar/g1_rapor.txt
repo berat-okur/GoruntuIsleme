@@ -1,0 +1,18 @@
+
+=== fikstur_A
+Yöntem              konum (sol üst)  en iyi değer  cep    sonuç   pay
+TM_SQDIFF                 (66, 286)     1.839e+04  (2,0)    DOĞRU    +41.7 %
+TM_SQDIFF_NORMED          (66, 286)     0.0002181  (2,0)    DOĞRU    +32.8 %
+TM_CCORR                 (396, 176)     8.448e+07  (1,3)    DOĞRU     +5.8 %
+TM_CCORR_NORMED           (66, 286)        0.9999  (2,0)    DOĞRU    +43.0 %
+TM_CCOEFF                (176, 176)     9.637e+06  (1,1)    DOĞRU    +39.5 %
+TM_CCOEFF_NORMED          (66, 396)        0.9991  (3,0)    DOĞRU    +38.7 %
+
+=== fikstur_B
+Yöntem              konum (sol üst)  en iyi değer  cep    sonuç   pay
+TM_SQDIFF                (506, 286)     1.203e+06  (2,4)    DOĞRU     +9.0 %
+TM_SQDIFF_NORMED         (506, 286)       0.01543  (2,4)    DOĞRU     +5.6 %
+TM_CCORR                 (546, 247)     7.773e+07  cep dışı YANLIŞ    -0.3 %
+TM_CCORR_NORMED          (506, 286)        0.9953  (2,4)    DOĞRU     +6.3 %
+TM_CCOEFF                (506, 176)     7.669e+06  (1,4)    DOĞRU    +16.3 %
+TM_CCOEFF_NORMED         (506, 286)        0.9597  (2,4)    DOĞRU     +6.4 %

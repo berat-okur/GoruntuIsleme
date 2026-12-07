@@ -1,0 +1,18 @@
+Şablon: sablon_konveyor.png, yöntem TM_CCOEFF_NORMED, eşik 0.8, NMS 0.3, eşleşme toleransı ±3 kare
+
+=== konveyor_kolay.mp4
+bulunan sayı        : 19
+doğru cevap (hedef) : 19   (çizgiyi geçen diğer nesne: 0)
+eşleşme             : doğru hedef 19, kaçan 0, yanlış sayılan kare pul 0, somun 0, eşleşmeyen 0
+geçiş kareleri      : [115, 142, 177, 207, 241, 260, 284, 319, 344, 361, 394, 419, 439, 466, 497, 519, 545, 574, 598]
+doğru geçiş kareleri: [115, 142, 177, 207, 241, 260, 284, 319, 344, 361, 394, 420, 439, 466, 497, 519, 545, 574, 598]
+süre                : 8.4 s (72 kare/s, video yazma dahil)
+
+=== konveyor_zor.mp4
+bulunan sayı        : 14
+doğru cevap (hedef) : 14   (çizgiyi geçen diğer nesne: 7)
+eşleşme             : doğru hedef 14, kaçan 0, yanlış sayılan kare pul 0, somun 0, eşleşmeyen 0
+geçiş kareleri      : [113, 124, 164, 192, 209, 242, 261, 292, 364, 396, 412, 443, 482, 573]
+doğru geçiş kareleri: [113, 125, 164, 192, 209, 242, 261, 292, 364, 396, 412, 443, 482, 573]
+süre                : 9.7 s (62 kare/s, video yazma dahil)
+
