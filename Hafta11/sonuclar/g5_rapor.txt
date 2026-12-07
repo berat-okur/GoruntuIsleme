@@ -1,15 +1,15 @@
-ORB: 976 anahtar nokta, tanımlayıcı (976, 32) uint8 (= 256 bit), 7 ms
-piramit seviyelerine göre nokta sayısı: [217, 181, 151, 126, 105, 87, 66, 43]
-örnek nokta: konum (353, 242), çap 31, yön 112°, piramit seviyesi 0, 1 olan bit sayısı 121/256
-Hamming uzaklığı medyanı: doğru eşleşmeler 19, rastgele çiftler 124 (256 bit üzerinden)
+ORB: 976 anahtar nokta, tanimlayici 976x32 uint8 (= 256 bit), 5.3 ms
+piramit seviyelerine gore nokta sayisi: 217 181 151 126 105 87 66 43 
+ornek nokta: konum (353, 242), cap 31, yon 112 derece, piramit seviyesi 0, 1 olan bit sayisi 121/256
+Hamming uzakligi medyani: dogru eslesmeler 19, rastgele ciftler 123 (256 bit uzerinden)
 
-döndürme 45° + ölçek 1.4: oran testinden geçen eşleşmelerin 354 tanesi doğru
+dondurme 45 + olcek 1.4: oran testinden gecen eslesmelerin 355 tanesi dogru
 
-Sağlamlık (Lowe oran testi 0.75, doğru = bilinen dönüşümle 4 px içinde):
-bozulma                             nokta  eşleşme  doğru  doğru %  tekrar %
-döndürme 30°                          970      578    562     97.2      57.6
-ölçek 0.6                             995      339    330     97.3      33.8
-döndürme 45° + ölçek 1.4              971      367    354     96.5      36.3
-parlaklık/kontrast (0.5·I + 20)       749      678    665     98.1      68.1
-Gauss bulanıklık σ=2                  376      347    318     91.6      32.6
-Gauss gürültü σ=15                    989      673    662     98.4      67.8
+Saglamlik (Lowe oran testi 0.75, dogru = bilinen donusumle 4 px icinde):
+bozulma                         nokta  eslesme  dogru  dogru %  tekrar %
+dondurme 30                       973      573    559     97.6      57.3
+olcek 0.6                         996      350    342     97.7      35.0
+dondurme 45 + olcek 1.4           970      369    355     96.2      36.4
+parlaklik/kontrast 0.5*I+20       749      678    665     98.1      68.1
+Gauss bulaniklik s=2              376      347    318     91.6      32.6
+Gauss gurultu s=15                985      656    640     97.6      65.6

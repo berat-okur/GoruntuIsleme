@@ -1,14 +1,14 @@
-SIFT: 632 anahtar nokta, tanımlayıcı (632, 128) float32, 46 ms
-nokta çapı (ölçek): min 1.8, medyan 2.6, max 55.7 piksel
-örnek nokta: konum (348, 285), çap 32.2, yön 357°, yanıt 0.068
+SIFT: 632 anahtar nokta, tanimlayici 632x128 float32, 46 ms
+nokta capi (olcek): min 1.8, medyan 2.6, max 55.7 piksel
+ornek nokta: konum (348, 285), cap 32.2, yon 357 derece, yanit 0.068
 
-döndürme 45° + ölçek 1.4: oran testinden geçen eşleşmelerin 117 tanesi doğru (en iyi 80 tanesi g4_sift_eslesme.png'de)
+dondurme 45 + olcek 1.4: oran testinden gecen eslesmelerin 120 tanesi dogru (en iyi 80 tanesi g4_sift_eslesme.png'de)
 
-Sağlamlık (Lowe oran testi 0.75, doğru = bilinen dönüşümle 4 px içinde):
-bozulma                             nokta  eşleşme  doğru  doğru %  tekrar %
-döndürme 30°                          628      320    310     96.9      49.1
-ölçek 0.6                             279      154    139     90.3      22.0
-döndürme 45° + ölçek 1.4              459      129    117     90.7      18.5
-parlaklık/kontrast (0.5·I + 20)       207      205    197     96.1      31.2
-Gauss bulanıklık σ=2                  136       79     57     72.2       9.0
-Gauss gürültü σ=15                    957      190    184     96.8      29.1
+Saglamlik (Lowe oran testi 0.75, dogru = bilinen donusumle 4 px icinde):
+bozulma                         nokta  eslesme  dogru  dogru %  tekrar %
+dondurme 30                       601      305    298     97.7      47.2
+olcek 0.6                         279      151    133     88.1      21.0
+dondurme 45 + olcek 1.4           461      130    120     92.3      19.0
+parlaklik/kontrast 0.5*I+20       207      205    197     96.1      31.2
+Gauss bulaniklik s=2              136       79     57     72.2       9.0
+Gauss gurultu s=15                941      178    170     95.5      26.9

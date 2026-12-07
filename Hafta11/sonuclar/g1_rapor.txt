@@ -1,12 +1,11 @@
-Görüntü: kahve.png 600x400, 8 sele (genişlik 32)
+Goruntu: kahve.png 600x400, 8 sele (genislik 32)
 
-doğrulama n=3: vektörel ve döngülü sürüm AYNI
-doğrulama n=7: vektörel ve döngülü sürüm AYNI
+dogrulama n=3: boxFilter surumu ve dongulu surum AYNI
+dogrulama n=7: boxFilter surumu ve dongulu surum AYNI
+dogrulama n=15: boxFilter surumu ve dongulu surum AYNI
 
-  n  süre (ms)   giriş selesinden farklı piksel  sele dağılımı (0..7, %)
-  3       13.4                            10.6%  16.3  8.7 21.5 22.0 16.0  8.1  3.6  3.8
-  7        8.6                            17.2%  16.7  8.5 21.5 22.8 15.4  8.0  3.0  4.1
- 15        8.2                            21.8%  17.4  8.1 21.5 22.8 15.5  7.9  2.5  4.3
- 31        7.9                            26.8%  18.9  7.3 21.2 22.4 15.8  7.7  2.5  4.3
-
-döngülü sürüm (n=7) tüm görüntü için tahmini süre: 0.41 s
+  n hizli (ms)   dongu (ms)   giris selesinden farkli piksel  sele dagilimi 0..7 (%)
+  3        6.1          3.9                            10.6%   16.3  8.7 21.5 22.0 16.0  8.1  3.6  3.8
+  7        5.9         14.4                            17.2%   16.7  8.5 21.5 22.8 15.4  8.0  3.0  4.1
+ 15        5.9         85.4                            21.8%   17.4  8.1 21.5 22.8 15.5  7.9  2.5  4.3
+ 31        6.1        374.5                            26.8%   18.9  7.3 21.2 22.4 15.8  7.7  2.5  4.3

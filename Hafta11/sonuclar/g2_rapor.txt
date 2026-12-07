@@ -1,20 +1,21 @@
-Örnek piksel (y=244, x=6), kenar üzerinde:
-3x3 komşuluk:
-[[210 173 136]
- [146 101  71]
- [ 61  60  79]]
-merkez = 101, bitler (sol üstten saat yönünde) = [1, 1, 1, 0, 0, 0, 0, 1]
-LBP kodu = 135  (ikili: 10000111, en sağdaki bit 0. komşu)
+Ornek piksel (y=244, x=6), kenar uzerinde. 3x3 komsuluk:
+   210  173  136
+   146  101   71
+    61   60   79
+merkez = 101, bitler 0..7 (sol ustten saat yonunde) = 1 1 1 0 0 0 0 1 
+LBP kodu = 135, lbp3x3 sonucu = 135
 
-kahve: temel LBP öznitelik vektörü 256 boyut, en sık 5 kod: [(255, 10.6), (0, 3.9), (135, 2.9), (120, 2.8), (15, 1.9)] (kod, %)
-kahve: uniform LBP (P=8,R=1) 10 boyut: [7.6, 6.9, 4.4, 8.9, 16.3, 11.6, 6.7, 8.6, 13.2, 15.8] (%)  uniform desenlerin oranı: 84.2 %
+kahve: lbp3x3 5.6 ms, uniform (P=8,R=1) 20.6 ms
+kahve: temel LBP vektoru 256 boyut, en sik 5 kod: 255 (10.6%) 0 (3.9%) 135 (2.9%) 120 (2.8%) 15 (1.9%) 
+kahve: uniform LBP vektoru 10 boyut (%): 7.5 6.9 4.3 8.9 16.2 11.5 6.9 8.7 13.3 15.8 , uniform desen orani 84.2 %
 
-tugla: temel LBP öznitelik vektörü 256 boyut, en sık 5 kod: [(255, 19.0), (30, 4.5), (225, 4.2), (62, 4.0), (60, 3.4)] (kod, %)
-tugla: uniform LBP (P=8,R=1) 10 boyut: [3.1, 6.6, 1.7, 8.7, 18.9, 15.5, 5.8, 8.9, 18.9, 12.1] (%)  uniform desenlerin oranı: 87.9 %
+tugla: lbp3x3 5.1 ms, uniform (P=8,R=1) 22.2 ms
+tugla: temel LBP vektoru 256 boyut, en sik 5 kod: 255 (19.0%) 30 (4.5%) 225 (4.2%) 62 (4.0%) 60 (3.4%) 
+tugla: uniform LBP vektoru 10 boyut (%): 3.1 6.5 1.6 8.6 18.8 15.5 5.9 8.9 19.1 12.0 , uniform desen orani 88.0 %
 
-Histogram uzaklığı (ki-kare, küçük = benzer):
-  tuğla vs 90° döndürülmüş tuğla, temel LBP   : 0.1464
-  tuğla vs 90° döndürülmüş tuğla, uniform LBP : 0.0000
-  tuğla vs kahve (farklı doku),   uniform LBP : 0.0275
-  tuğla vs I + 40 (parlaklık kayması): LBP kodları birebir aynı mı? True
-  tuğla vs 0.6·I + 50 (kontrast + parlaklık): aynı kalan LBP kodu oranı 77.9 % (farklar yuvarlamadan doğan eşitliklerden)
+Histogram uzakligi (ki-kare, kucuk = benzer):
+  tugla vs 90 derece dondurulmus tugla, temel LBP   : 0.1464
+  tugla vs 90 derece dondurulmus tugla, uniform LBP : 0.0000
+  tugla vs kahve (farkli doku), uniform LBP          : 0.0275
+  tugla (63..207) vs I + 40: LBP kodlari birebir ayni mi? evet
+  tugla vs 0.6*I + 50: ayni kalan LBP kodu orani 77.9 % (farklar yuvarlamadan dogan esitliklerden)

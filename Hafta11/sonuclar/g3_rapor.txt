@@ -1,10 +1,9 @@
-Görüntü 600x400, hücre 8x8, 9 yön selesi, blok 2x2 hücre, L2-Hys
-hücre ızgarası 75x50, blok sayısı 74x49
-öznitelik vektörü uzunluğu: 130536 (= 49*74 blok * 4 hücre * 9 sele = 130536)
-kendi hücre histogramları: (50, 75, 9) (normalize öncesi 33750 değer)
-cv2.HOGDescriptor (64x128 pencere) vektör uzunluğu: 3780 (= 7*15 blok * 4 hücre * 9 sele = 3780)
+Goruntu 600x400, hucre 8x8, 9 yon selesi, blok 2x2 hucre, L2-Hys
+hucre izgarasi 75x50, blok sayisi 74x49
+oznitelik vektoru uzunlugu: 130536 (= 49*74 blok * 4 hucre * 9 sele = 130536), 7.4 ms
+cv::HOGDescriptor (64x128 pencere) vektor uzunlugu: 3780 (= 7*15 blok * 4 hucre * 9 sele = 3780)
 
-HOG vektörü kosinüs benzerliği (1 = aynı):
-  orijinal vs 0.5·I + 20 (karanlık)  : 0.970
-  orijinal vs 4 piksel sağa kaydırma : 0.917
-  orijinal vs 30° döndürme           : 0.589
+HOG vektoru kosinus benzerligi (1 = ayni):
+  orijinal vs 0.5*I + 20 (karanlik)  : 0.983
+  orijinal vs 4 piksel saga kaydirma : 0.932
+  orijinal vs 30 derece dondurme     : 0.620
