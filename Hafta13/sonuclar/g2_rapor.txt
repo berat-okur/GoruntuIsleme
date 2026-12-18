@@ -1,0 +1,176 @@
+=== Gorev 2: LBP, HOG ve diger oznitelik vektorleri ===
+ROI (x,y,w,h) = (180,25,230,230), Gorev 1 ile ayni fincan bolgesi
+
+================ 1. LBP ================
+Elle ornek, ROI icinde piksel (y=40, x=60):
+  161 162 162      bit sirasi:  0 1 2
+  157 [156] 157                 7 c 3
+  154 156 155                   6 5 4
+  bit0: 161 >= 156 -> 1, bit1: 162 >= 156 -> 1, bit2: 162 >= 156 -> 1, bit3: 157 >= 156 -> 1
+  , bit4: 155 <  156 -> 0, bit5: 156 >= 156 -> 1, bit6: 154 <  156 -> 0, bit7: 157 >= 156 -> 1
+  kod = sum(bit_b * 2^b) = 175, lbp3x3 fonksiyonunun sonucu = 175 -> AYNI
+
+LBP histogram vektorleri (L1 normalize):
+tip                         boyut   toplam    calcHist ile fark
+temel 3x3                     256   1.0000                    0
+riu2 P=8 R=1                   10   1.0000                    0
+riu2 P=16 R=2                  18   1.0000                    0
+riu2 P=24 R=3                  26   1.0000                    0
+riu2 P=8 R=1 4x4 izgara       160   1.0000                    -
+riu2 P=8 R=1 vektoru (kod 0..9): 0.0475 0.0595 0.0338 0.0969 0.2228 0.1373 0.0667 0.0806 0.1221 0.1327 
+  kod k (0..8): uniform desen, k komsu merkezden parlak/esit. 0 = yerel maksimum (parlak nokta),
+  8 = yerel minimum veya duz bolge, 3-5 = kenar, 1-2 / 6-7 = kose ve cizgi uclari,
+  9 = uniform olmayan (gurultulu) desenler.
+
+Degismezlik testleri:
+  I + 20 (parlaklik): temel LBP kodlarinin %91.91'si ayni; farklilar 255'te kirpilan bolgede
+    (ROI'de I > 235 olan piksel orani %9.64). Kirpilma olmasa LBP monoton isik degisimine tam
+    degismezdir: sadece merkez ile komsularin siralamasina bakar.
+  90 derece dondurme, temel LBP histogrami ki-kare simetrik = 0.1710 (degisir: bitler kayar)
+  90 derece dondurme, riu2 histogrami      ki-kare simetrik = 0.000000 (degismez)
+
+================ 2. HOG ================
+ROI 230x230 -> 64x64 pencereye olceklendi (INTER_AREA). Hucre 8x8, blok 2x2 hucre, adim 1 hucre,
+9 yon selesi (0-180 derece), gama = sqrt. Blok sayisi 7x7.
+HOG vektor boyutu = 7 x 7 blok x 4 hucre x 9 sele = 1764
+Kontrol: her blogun L2 normu 0.9975..0.9987 (L2-Hys sonrasi ~1), en buyuk eleman 0.5029
+
+Dogrulama: kendi HOG'umuz ile ayni ayarlarli cv::HOGDescriptor::compute
+pencere / hucre          boyut  en buyuk fark        kosinus    kendi ms   OpenCV ms
+64x64 / 8                 1764       1.00e-07   1.0000000000       0.396       0.066
+64x64 / 16                 324       1.17e-07   1.0000000000       0.305       0.068
+128x128 / 8               8100       1.59e-07   1.0000000000       1.799       0.255
+128x128 / 16              1764       1.64e-07   1.0000000000       1.583       0.253
+64x128 / 8                3780       1.12e-07   1.0000000000       0.834       0.130
+SONUC: butun ayarlarda fark < 2e-7 (float yuvarlama): kendi HOG'umuz OpenCV ile birebir ayni.
+Not: OpenCV'nin HOG'u Dalal-Triggs'e ek olarak gama (sqrt), blok icinde Gauss agirligi ve hucreler
+arasi uzamsal ara deger kullanir; bunlar da gerceklendi (ortak/vektor_ortak.hpp, hogHesapla).
+
+================ 3. Diger oznitelikler ================
+a) Renk momentleri (9 boyut): her kanal icin ortalama, standart sapma, carpiklik^(1/3); /255
+ kanal     ortalama          std  carpiklik^(1/3)
+     B        82.72        75.39            69.56
+     G       121.76        75.44           -28.02
+     R       185.24        59.13           -58.05
+Dogrulama (cv::meanStdDev ve cv::pow/cv::mean ile): en buyuk fark 9.11e-12
+Yorum: R ortalamasi en yuksek (kirmizi fincan). B'nin carpikligi pozitif: cogu piksel koyu, az sayida
+parlak (beyaz ic yuzey) piksel dagilimi saga cekiyor. 9 sayi histogramin cok kisa bir ozetidir.
+
+b) Hu momentleri (7 boyut): oteleme, olcek ve dondurmeye karsi degismez sekil tanimlayicisi.
+Once gri seviye agirlikli Hu hesaplandi ve cv::HuMoments ile dogrulandi:
+                kendi    cv::HuMoments   bagil fark
+  h1     1.093551e-03     1.093551e-03     9.72e-15
+  h2     1.342604e-08     1.342604e-08     1.93e-13
+  h3     1.138828e-11     1.138828e-11     3.97e-14
+  h4     5.197558e-12     5.197558e-12     6.96e-14
+  h5    -6.862362e-26    -6.862362e-26     4.11e-11
+  h6    -5.138411e-16    -5.138411e-16     1.86e-13
+  h7    -3.998779e-23    -3.998779e-23     8.48e-14
+Dogrulama: en buyuk bagil fark 4.11e-11
+SORUN: gri seviyeler agirlik oldugu icin Hu parlakliga bagli. 0.5*I ile h1 = 2.1873e-03 (orijinal 1.0936e-03,
+  yaklasik 2 kati): eta_pq = mu_pq / m00^(1+(p+q)/2) ifadesinde I, c ile carpilinca eta 1/c olur.
+  Ayrica h5..h7 1e-20 mertebesinde ve isaretleri gurultuyle degisiyor; log(|h|)'de buyuk sicramalar.
+  Bu ham haliyle asagidaki 5. bolumdeki analizde AUC 0.48 veriyor (yazi turadan kotu).
+COZUM: sekil once Otsu esiklemesiyle 0/1 maskeye cevrilir (Hu'nun asil kullanimi ikili sekiller),
+  vektor -log10|h| olarak alinir. Maske 0/1 oldugu icin olcek sorunu kalmaz, parlaklik degisimi
+  Otsu esigini de kaydirdigi icin maske hemen hemen ayni kalir.
+
+        maske (kendi)    cv::HuMoments   bagil fark  -log10|h|
+  h1     2.038432e-01     2.038432e-01     2.45e-15      0.691
+  h2     1.438350e-03     1.438350e-03     5.92e-14      2.842
+  h3     1.568978e-04     1.568978e-04     1.33e-13      3.804
+  h4     3.867594e-06     3.867594e-06     1.96e-13      5.413
+  h5    -6.456281e-11    -6.456281e-11     6.29e-13     10.190
+  h6     1.210260e-07     1.210260e-07     1.13e-13      6.917
+  h7     7.006130e-11     7.006130e-11     1.33e-13     10.155
+Dogrulama (cv::moments binaryImage=true): en buyuk bagil fark 6.29e-13
+Degismezlik (Hu vektoru, -log10|h|):
+  orijinal ROI       :   0.691   2.842   3.804   5.413  10.190   6.917  10.155
+  90 derece dondurme :   0.691   2.842   3.804   5.413  10.190   6.917  10.155
+  0.5 olcek          :   0.692   2.827   3.810   5.466  10.712   6.900  10.118
+  parlaklik 0.6I+40  :   0.691   2.841   3.803   5.412  10.207   6.907  10.139
+  90 derece dondurmede birebir ayni (piksel izgarasi korunur). Olcekte ve parlaklikta kucuk farklar
+  yeniden ornekleme ve esigin kaymasindan gelir; buyuk degerli h5..h7 en hassas olanlardir.
+
+================ 4. Birlesik oznitelik vektoru ================
+Parcalar (her biri L2 normalize, esit agirlik 1/5). LBP: Gauss sigma=2 + riu2 P=8 R=1, 4x4 izgara;
+renk: H-S 8x8 (Gorev 1 onerisi); bu secimler asagidaki parametre analizine dayanir.
+  renk H-S           indeks    0..  63  boyut    64
+  LBP riu2 4x4       indeks   64.. 223  boyut   160
+  HOG                indeks  224..1987  boyut  1764
+  renk momentleri    indeks 1988..1996  boyut     9
+  Hu (maske)         indeks 1997..2003  boyut     7
+Birlesik vektor boyutu 2004, |v|^2 = 1.000000 (agirliklar toplami normalize = 1)
+Neden L2 + agirlik: HOG 1764, Hu 7 boyutlu. Ham haliyle uc uca eklense HOG uzakliga hakim olur ve
+Hu degerlerinin olcegi (log, 0..30) histogramlardan (0..1) cok buyuk oldugu icin onlar ezilir.
+Her parca birim uzunluga getirilip sqrt(agirlik) ile carpilinca her parcanin uzakliga katkisi
+kendi agirligiyla sinirlanir.
+
+================ 5. Parametre analizi ================
+Gorev 1 ile ayni degerlendirme kumesi: 12 pozitif (ayni ROI bozulmus), 29 negatif (baska bolgeler).
+Histogram vektorlerinde Bhattacharyya, HOG'da kosinus uzakligi (1 - cos), momentlerde ve birlesik
+vektorde Oklid uzakligi kullanildi (Gorev 3'te butun olcutler karsilastirilir).
+
+oznitelik              boyut  sure (ms)           olcut      AUC  ayirma payi
+LBP temel 256            256       2.03   Bhattacharyya    0.753       -0.631
+LBP riu2 P8 R1            10       4.91   Bhattacharyya    0.606       -0.794
+LBP riu2 P16 R2           18      10.04   Bhattacharyya    0.741       -0.770
+LBP riu2 P24 R3           26      14.95   Bhattacharyya    0.776       -0.728
+LBP P8R1 sigma1           10       5.06   Bhattacharyya    0.948       -0.221
+LBP P8R1 sigma2           10       5.19   Bhattacharyya    0.957       -0.207
+LBP P8R1 4x4             160       4.94   Bhattacharyya    0.744       -0.710
+LBP P8R1 4x4 sigma2      160       5.18   Bhattacharyya    1.000        0.216
+HOG 64 hucre 8          1764       0.54     1 - kosinus    1.000        0.304
+HOG 64 hucre 16          324       0.44     1 - kosinus    1.000        0.226
+HOG 128 hucre 8         8100       1.96     1 - kosinus    1.000        0.231
+HOG 128 hucre 16        1764       1.79     1 - kosinus    1.000        0.238
+Renk momentleri            9       0.25           Oklid    1.000        0.130
+Hu gri (log)               7       0.58           Oklid    0.483       -0.687
+Hu maske                   7       0.60           Oklid    1.000        0.013
+Renk H-S 8x8              64       0.20   Bhattacharyya    0.937       -0.334
+Birlesik                2004       6.85           Oklid    1.000        0.103
+
+Bozulma bazinda: pozitif uzaklik / medyan negatif uzaklik (kucuk = dayanikli)
+                         P1     P2     P3     P4     P5     P6     P7     P8     P9    P10    P11    P12
+LBP riu2 P8 R1         0.03   0.06   0.18   0.64   0.98   0.91   0.87   0.70   1.05   3.38   2.42   2.17
+LBP P8R1 4x4 sigma2    0.15   0.28   0.52   0.55   0.34   0.29   0.52   0.39   0.36   0.24   0.29   0.23
+HOG 64 hucre 8         0.03   0.08   0.25   0.00   0.01   0.10   0.28   0.09   0.08   0.02   0.01   0.01
+Renk momentleri        0.03   0.07   0.45   0.61   0.46   0.02   0.03   0.60   0.14   0.06   0.01   0.02
+Hu maske               0.05   0.11   0.15   0.00   0.10   0.17   0.35   0.10   0.15   0.06   0.05   0.02
+Renk H-S 8x8           0.03   0.07   0.13   1.56   0.66   0.07   0.09   0.12   0.12   0.33   0.70   0.38
+Birlesik               0.13   0.23   0.44   0.77   0.23   0.26   0.43   0.31   0.26   0.15   0.19   0.14
+  P1 = kaydirma 4px
+  P2 = kaydirma 8px
+  P3 = kaydirma 16px
+  P4 = parlaklik 0.6I+40
+  P5 = kontrast 1.3I-10
+  P6 = dondurme 10 derece
+  P7 = dondurme 20 derece
+  P8 = olcek 0.9
+  P9 = olcek 1.1
+  P10 = bulaniklik sigma=2
+  P11 = gurultu sigma=10
+  P12 = JPEG kalite 25
+
+Yorum:
+- LBP ham haliyle bulaniklik, gurultu ve JPEG'de (P10-P12) baska bir bolgeden de uzak (> 2): bu
+  bozulmalar tam da LBP'nin olctugu 3x3 mikro dokuyu degistirir. Gauss (sigma=2) on islemesi bu
+  gurultuyu bastirir; 4x4 izgara 'hangi doku nerede' bilgisini ekler. Ikisi birlikte AUC 0.61 -> 1.00.
+  Daha buyuk yaricap (P24 R3) da yardimci olur (0.78) ama ayni sureyi 3 kat uzatir.
+- HOG'un zayif noktasi kaydirma ve dondurme (P3 0.25, P7 0.28), ama isik, bulaniklik, gurultu ve
+  JPEG'e en dayanikli olan (~0.01): gradyan yonleri ve blok normalizasyonu. Hucre 8 en buyuk ayirma payini
+  verdi; 128x128 pencere 4.6 kat uzun vektor ve 4 kat sure icin ek kazanc saglamiyor.
+- Renk H-S geometrik degisimlere dayanikli (<= 0.13) ama toplamsal isikta (P4) baska bolgeden uzak.
+- Hu maske dondurme ve isiga dayanikli, ama 7 sayi az bilgi tasir: ayirma payi sadece 0.013.
+- Gri seviye agirlikli Hu (AUC 0.48) neden maske kullanildiginin kaniti.
+- Birlesik vektorde hicbir bozulma 0.8'i gecmiyor: her parca baska bir bozulmaya dayanikli ve
+  zayifliklar birbirini dengeliyor (AUC 1.00, pay 0.10).
+
+Neden tek basina HOG yetmez: R ve B kanallari takas edilmis ROI (ayni sekil, mavi fincan).
+Baska bir nesne sayilmali. Uzaklik / medyan negatif uzaklik:
+  LBP P8R1 4x4 sigma2  0.239
+  HOG 64 hucre 8       0.003
+  Renk H-S 8x8         2.775
+  Birlesik             1.168
+HOG ve LBP gri goruntuye baktigi icin mavi fincani neredeyse ayni buluyor; renk parcasi sayesinde
+birlesik vektor onu ayiriyor. Bu yuzden renk + doku + sekil birlikte kullanildi.

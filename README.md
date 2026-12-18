@@ -30,6 +30,7 @@ Most exercises are written in **C++ with OpenCV**. Some include **CUDA** version
 | 10 | [`Hafta10`](Hafta10/README.md) | **Stereo matching**: StereoBM/SGBM, custom block matching, SAD/SSD/ZNCC, Semi-Global Matching, sparse stereo, accuracy evaluation | C++ |
 | 11 | [`Hafta11`](Hafta11/README.md) | **Feature extraction**: local histogram mode filter, LBP, HOG, SIFT, ORB; FAST/BRIEF/ORB/SIFT/HOG/LBP/color histogram comparison under rotation, scale, lighting, blur and noise (LBP, HOG, BRIEF from scratch) | C++ |
 | 12 | [`Hafta12`](Hafta12/README.md) | **Template matching**: 6 OpenCV methods, threshold + NMS fixture inspection, custom NumPy SSD/NCC (FFT + integral image), conveyor part counting with tracking, threshold analysis | Python |
+| 13 | [`Hafta13`](Hafta13/README.md) | **Feature vectors**: ROI color histograms (BGR, 3D, H-S), LBP (uniform/riu2, grid), HOG (bit-exact with `cv::HOGDescriptor`), color and Hu moments, combined vector; 8 similarity measures validated against `cv::compareHist` and a proposed combined distance, sliding-window search | C++ |
 
 ## 🛠️ Build
 

@@ -1,0 +1,137 @@
+=== Gorev 3: iki oznitelik vektorunun yakinligini olcen olcutler ===
+Vektorler Gorev 2'deki gibi: renk H-S 8x8 (64), LBP riu2 4x4 sigma=2 (160), HOG 64x64 (1764),
+renk momentleri (9), Hu maske (7), birlesik (2004).
+
+--- 1. Gerceklenen olcutler (hepsi double f(const Vektor&, const Vektor&), fonksiyon pointer) ---
+Oklid (L2)        sqrt(sum (a_i - b_i)^2)                         uzaklik, 0 = ayni
+Manhattan (L1)    sum |a_i - b_i|                                 uzaklik
+Kosinus           a.b / (|a| |b|)                                 benzerlik, 1 = ayni yon
+Ki-kare           sum (a_i - b_i)^2 / a_i                         uzaklik, asimetrik (OpenCV CHISQR)
+Ki-kare simetrik  2 sum (a_i - b_i)^2 / (a_i + b_i)               uzaklik (OpenCV CHISQR_ALT)
+Kesisim           sum min(a_i, b_i)                               benzerlik, histogramda 0..1
+Bhattacharyya     sqrt(1 - sum sqrt(a_i b_i) / sqrt(sum a sum b)) uzaklik, 0..1
+Korelasyon        Pearson r                                       benzerlik, -1..1
+Ki-kare, kesisim ve Bhattacharyya negatif olmayan (histogram) vektorler icindir.
+
+--- 2. Dogrulama: cv::compareHist ve cv::norm ile ---
+Sorgu ROI ile 41 ornegin renk H-S, LBP ve HOG vektorleri arasinda (123 cift), en buyuk bagil fark:
+olcut              OpenCV karsiligi                    en buyuk fark
+Oklid (L2)         cv::norm NORM_L2                         4.95e-07
+Manhattan (L1)     cv::norm NORM_L1                         4.82e-07
+Kosinus            Mat::dot / cv::norm                      1.10e-07
+Ki-kare            compareHist CHISQR                       4.80e-07
+Ki-kare simetrik   compareHist CHISQR_ALT                   4.72e-07
+Kesisim            compareHist INTERSECT                    2.16e-08
+Bhattacharyya      compareHist BHATTACHARYYA                2.17e-07
+Korelasyon         compareHist CORREL                       5.06e-08
+Farklar 1e-6 mertebesinde: OpenCV hesabi float (32 bit), bizimki double (64 bit).
+
+Ozellik kontrolu (renk H-S vektorleri):
+  Oklid (L2)         f(a,a) =   0.00000   f(a,b) =   1.00381   f(b,a) =   1.00381 
+  Manhattan (L1)     f(a,a) =   0.00000   f(a,b) =   1.85002   f(b,a) =   1.85002 
+  Kosinus            f(a,a) =   1.00000   f(a,b) =   0.18889   f(b,a) =   0.18889 
+  Ki-kare            f(a,a) =   0.00000   f(a,b) =  12.33501   f(b,a) =   0.85564 <- simetrik degil
+  Ki-kare simetrik   f(a,a) =   0.00000   f(a,b) =   3.44193   f(b,a) =   3.44193 
+  Kesisim            f(a,a) =   1.00000   f(a,b) =   0.07499   f(b,a) =   0.07499 
+  Bhattacharyya      f(a,a) =   0.00000   f(a,b) =   0.85215   f(b,a) =   0.85215 
+  Korelasyon         f(a,a) =   1.00000   f(a,b) =   0.15879   f(b,a) =   0.15879 
+  Ki-kare (OpenCV CHISQR) a_i'ye boldugu icin simetrik degil; karsilastirmada simetrik surum onerilir.
+  Ayrica a_i = 0 iken terim atlanir: b'de olup a'da olmayan renkler hic ceza almaz.
+
+--- 3. Onerilen olcut: birlesik uzaklik D(a, b) ---
+Her parca kendisine en uygun olcutle karsilastirilir ve 0..1 araligina getirilir:
+  renk H-S        Bhattacharyya (histogram, 0..1)
+  LBP 4x4         Bhattacharyya (histogram, 0..1)
+  HOG             1 - kosinus   (HOG elemanlari >= 0 oldugu icin 0..1)
+  renk momentleri |a-b| / (|a|+|b|)  (goreli Oklid, ucgen esitsizligine gore 0..1)
+  Hu (maske)      |a-b| / (|a|+|b|)
+  D = sum_k w_k d_k / sum_k w_k,  w_k = 1  ->  0 = ayni, 1 = tamamen farkli
+Neden: birlesik vektorde tek bir olcut (ornegin Oklid) butun parcalara ayni sekilde davranir.
+Histogramlar icin Bhattacharyya Oklid'den daha anlamlidir (dagilimlarin ortusmesini olcer), HOG
+icin yon (kosinus) uzunluktan onemlidir. Ozellikler: D(a,a) = 0, D(a,b) = D(b,a), 0 <= D <= 1.
+Ornek: sorgu vs 'kaydirma 4px': renk 0.012, LBP 0.029, HOG 0.015, moment 0.005, Hu 0.010 -> D = 0.0142
+       sorgu vs 'ayni goruntu (331,140)': renk 0.273, LBP 0.193, HOG 0.568, moment 0.234, Hu 0.511 -> D = 0.3557
+       D(a,a) = 0.000000, D(a,b) - D(b,a) = 0.00e+00
+
+--- 4. Degerlendirme: hangi oznitelikte hangi olcut? ---
+Kume: 12 pozitif (ayni ROI'nin bozulmus halleri), 29 negatif (baska bolgeler). AUC (1 = mukemmel).
+AUC                Oklid (L2) Manhattan     Kosinus    Ki-kare Ki-kare si    Kesisim Bhattachar Korelasyon
+Renk H-S 8x8            0.937      0.954      0.937      0.727      0.937      0.954      0.937      0.937
+LBP 4x4 sigma2          1.000      1.000      1.000      1.000      1.000      1.000      1.000      1.000
+HOG 64x64               1.000      1.000      1.000      1.000      1.000      1.000      1.000      1.000
+Renk momentleri         1.000      1.000      0.994          -          -          -          -      0.994
+Hu (maske)              1.000      1.000      0.994          -          -          -          -      0.994
+Birlesik vektor         1.000      1.000      1.000          -          -          -          -      1.000
+ONERILEN D         AUC 1.000, ayirma payi 0.219 (en uzak pozitif 0.159, en yakin negatif 0.267)
+('-': ki-kare, kesisim ve Bhattacharyya negatif deger iceren vektorlere uygun degil)
+
+Ayirma payi (> 0: tek esikle butun ornekler dogru ayrilir):
+pay                Oklid (L2) Manhattan     Kosinus    Ki-kare Ki-kare si    Kesisim Bhattachar Korelasyon
+Renk H-S 8x8           -0.223     -0.250     -0.540     -0.973     -0.259     -0.250     -0.334     -0.572
+LBP 4x4 sigma2          0.179      0.192      0.124      0.079      0.192      0.192      0.216      0.114
+HOG 64x64               0.272      0.409      0.304      0.077      0.378      0.166      0.247      0.417
+Renk momentleri         0.130      0.069     -0.006          -          -          -          -     -0.028
+Hu (maske)              0.013      0.021     -0.030          -          -          -          -     -0.024
+Birlesik vektor         0.103      0.424      0.110          -          -          -          -      0.118
+
+Zor negatifler: rengi degistirilmis fincan (R<->B mavi, G<->R yesil, ton +120). Ayni sekil ve doku,
+farkli renk: baska nesne sayilmali. Tablo: 3 zor negatiften kaci en uzak pozitiften daha uzak (3 = hepsi).
+zor                Oklid (L2) Manhattan     Kosinus    Ki-kare Ki-kare si    Kesisim Bhattachar Korelasyon
+Renk H-S 8x8                3          3          3          2          3          3          3          3
+LBP 4x4 sigma2              0          0          0          0          0          0          0          0
+HOG 64x64                   0          0          0          0          0          0          0          0
+Renk momentleri             3          3          3          -          -          -          -          3
+Hu (maske)                  0          0          1          -          -          -          -          1
+Birlesik vektor             3          0          3          -          -          -          -          3
+Zor negatif uzakliklari (onerilen D): R<->B (mavi fincan) 0.295, G<->R (yesil fincan) 0.248, ton +120 derece 0.285, en uzak pozitif 0.159
+ONERILEN D: zor negatiflerin 3/3'u ayrildi.
+
+Yorum:
+- L1 normalize histogramlarda Manhattan ve kesisim ayni siralamayi verir: sum|a-b| = 2 - 2 sum min(a,b).
+  Tablolarda bu iki sutun renk ve LBP'de birebir ayni AUC ve payi veriyor.
+- LBP'de en buyuk pay Bhattacharyya'da (0.216). Renkte hicbir olcut tam ayiramiyor (parlaklik
+  ornegi); asimetrik ki-kare en kotusu (AUC 0.727): a_i = 0 olan seleleri atliyor.
+- HOG'da en buyuk pay korelasyon (0.417) ve Manhattan'da (0.409); kosinus 0.304, Oklid 0.272.
+- Birlesik vektorde Oklid, kosinus ve korelasyon ayni siralamaya yakin: |v| = 1 iken
+  |a-b|^2 = 2 - 2 cos, yani Oklid kosinusun monoton bir fonksiyonu (AUC ayni, pay olcekten farkli).
+- Birlesik vektor + Manhattan en buyuk payi veriyor (0.424) AMA rengi degismis fincanlarin hicbirini
+  ayiramiyor: L1 toplaminda HOG'un 1764 boyutu baskin, renk parcasinin 64 boyutu eziliyor. HOG ve
+  LBP de tek baslarina zor negatifleri ayni nesne saniyor (gri goruntuye bakiyorlar). Renk ise zor
+  negatifleri ayiriyor ama parlaklik ornegini kaciriyor.
+- Onerilen D uc testi birden geciyor: AUC 1.000, ayirma payi 0.219 > 0 ve zor negatiflerin 3/3'u.
+  Uc testi gecen digerleri: renk momentleri + Oklid (pay 0.130), birlesik vektor + Oklid / kosinus /
+  korelasyon (0.103 / 0.110 / 0.118). D'nin payi hepsinden buyuk. Bu yuzden onerilen olcut D:
+  her parca kendi uygun olcutuyle 0..1'e getiriliyor, hicbir parca digerini bastiramiyor ve sonuc
+  parca parca yorumlanabiliyor (hangi oznitelik ne kadar farkli).
+
+Sorguya en yakin 16 ornek (onerilen D ile):
+   1. D = 0.0142  [ayni]   kaydirma 4px
+   2. D = 0.0316  [ayni]   kaydirma 8px
+   3. D = 0.0348  [ayni]   dondurme 10 derece
+   4. D = 0.0380  [ayni]   JPEG kalite 25
+   5. D = 0.0397  [ayni]   bulaniklik sigma=2
+   6. D = 0.0428  [ayni]   olcek 1.1
+   7. D = 0.0627  [ayni]   olcek 0.9
+   8. D = 0.0633  [ayni]   gurultu sigma=10
+   9. D = 0.0727  [ayni]   dondurme 20 derece
+  10. D = 0.0815  [ayni]   kontrast 1.3I-10
+  11. D = 0.0826  [ayni]   kaydirma 16px
+  12. D = 0.1589  [ayni]   parlaklik 0.6I+40
+  13. D = 0.2671  [FARKLI] goruntu2 (8,40)
+  14. D = 0.2802  [FARKLI] ayni goruntu (368,59)
+  15. D = 0.2822  [FARKLI] ayni goruntu (367,155)
+  16. D = 0.2828  [FARKLI] goruntu2 (38,58)
+Ilk 12 siradaki ornegin hepsi ayni nesne (12 pozitifin 12'i negatiflerden once).
+
+--- 5. Uygulama: donusturulmus goruntude ROI'yi kayan pencereyle bulma ---
+Hedef goruntu: kahve.png 8 derece dondurme, 0.95 olcek, (18,12) oteleme, 0.75I+15, gurultu sigma=6.
+ROI merkezinin gercek yeni konumu: (305.4, 156.2). Pencere 230x230.
+Kaba arama: 684 pencere, adim 10 px, oznitelik cikarma 4.7 s. Sonra en iyi konum cevresinde
++-10 px, adim 2 px ince arama.
+olcut                              bulunan merkez    hata (px)   en iyi D
+Onerilen D (birlesik)                  (303, 157)          2.5     0.1275
+Sadece renk H-S (Bhattacharyya)        (359, 161)         53.8     0.3557
+Sadece HOG (1 - kosinus)               (305, 157)          0.9     0.0508
+Sadece LBP (Bhattacharyya)             (307, 155)          2.0     0.0726
+Birlesik vektor, Oklid                 (305, 159)          2.8     0.3805
+Yesil nokta: gercek merkez. Sari kutu: bulunan pencere (hata < 20 px), kirmizi: yanlis bolge.

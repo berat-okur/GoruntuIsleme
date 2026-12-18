@@ -1,0 +1,10 @@
+LBP dogrulamasi: kendi C++ riu2 kodlarimiz vs scikit-image local_binary_pattern(method='uniform')
+ROI 230x230, kenar seridi (R+1 piksel) haric ic bolge karsilastirildi.
+   P   R   piksel  ayni kod %  farkli  hist. en buyuk fark
+   8   1    51076     100.000       0             0.00e+00
+  16   2    50176      99.855      73             2.19e-04
+  24   3    49284      99.961      19             1.22e-04
+P=8 R=1'de birebir ayni. P=16/24'teki cok az farkli piksel (%0.15 ve %0.04): scikit-image komsu
+konumlarini 5 basamaga yuvarliyor (ornek 0.70711), biz tam degeri (0.7071068) kullaniyoruz. Ara deger
+merkeze cok yakin oldugunda >= karsilastirmasi degisebiliyor. Konumlar ayni sekilde yuvarlaninca
+fark 0 piksele iniyor (denendi); yani algoritma ayni, fark sadece sayisal yuvarlama.

@@ -1,0 +1,105 @@
+=== Gorev 1: ROI renk histogrami -> oznitelik vektoru ===
+Goruntu: kahve.png 600x400, ROI (x,y,w,h) = (180,25,230,230), 52900 piksel
+
+--- Oznitelik vektorleri (L1 normalize, toplam = 1) ---
+a) marjinal BGR, 16 sele/kanal     boyut     48  toplam 1.000000  sifir olmayan    48 (100.0%)
+b) ortak 3B BGR, 8 sele/kanal      boyut    512  toplam 1.000000  sifir olmayan    71 (13.9%)
+c) HSV H-S, 30x32 sele             boyut    960  toplam 1.000000  sifir olmayan   155 (16.1%)
+
+a) marjinal BGR vektoru (48 deger, sira: B0..B15, G0..G15, R0..R15):
+   B: 0.0805 0.0302 0.0271 0.0457 0.0157 0.0244 0.0080 0.0090 0.0115 0.0208 0.0059 0.0052 0.0093 0.0205 0.0115 0.0082
+   G: 0.0413 0.0225 0.0184 0.0138 0.0137 0.0120 0.0164 0.0136 0.0375 0.0418 0.0131 0.0266 0.0075 0.0097 0.0355 0.0099
+   R: 0.0002 0.0009 0.0062 0.0081 0.0147 0.0120 0.0129 0.0099 0.0101 0.0160 0.0221 0.0158 0.0521 0.0347 0.0620 0.0558
+   Yorum: R kanali 192-255 araliginda (R12-R15) yogun: kirmizi fincan ve krem rengi kahve.
+   B kanalinin tepesi B0'da (0-15): golgedeki koyu kirmizi bolgeler. B13 ve G14'teki ikinci
+   tepeler fincanin beyaz ic yuzeyi (3B histogramin 3. ve 5. hucreleri de bu beyazi gosteriyor).
+
+b) ortak 3B histogramin en dolu 8 hucresi (8^3 = 512 hucre):
+  1. hucre (b,g,r)=(1,4,7)  merkez renk BGR=( 48,144,240)  oran 0.0996
+  2. hucre (b,g,r)=(2,4,6)  merkez renk BGR=( 80,144,208)  oran 0.0922
+  3. hucre (b,g,r)=(6,7,7)  merkez renk BGR=(208,240,240)  oran 0.0770
+  4. hucre (b,g,r)=(0,0,2)  merkez renk BGR=( 16, 16, 80)  oran 0.0770
+  5. hucre (b,g,r)=(7,7,7)  merkez renk BGR=(240,240,240)  oran 0.0588
+  6. hucre (b,g,r)=(1,3,6)  merkez renk BGR=( 48,112,208)  oran 0.0564
+  7. hucre (b,g,r)=(0,0,3)  merkez renk BGR=( 16, 16,112)  oran 0.0551
+  8. hucre (b,g,r)=(0,1,4)  merkez renk BGR=( 16, 48,144)  oran 0.0502
+
+--- Dogrulama: kendi sayimimiz ile cv::calcHist ---
+Ayni ROI, ayni sele sayisi; ikisi de L1 normalize. Fark 0 ise birebir ayni.
+vektor            sele    boyut  en buyuk fark   kendi (ms) calcHist (ms)
+marjinal BGR         4       12              0        0.171        0.089
+marjinal BGR         8       24              0        0.171        0.091
+marjinal BGR        16       48              0        0.169        0.090
+marjinal BGR        32       96              0        0.167        0.091
+marjinal BGR        64      192              0        0.169        0.092
+ortak 3B BGR         4       64              0        0.149        0.128
+ortak 3B BGR         8      512              0        0.146        0.141
+ortak 3B BGR        16     4096              0        0.154        0.152
+ortak 3B BGR        32    32768              0        0.257        0.260
+HSV H-S (n x n)      4       16              0        0.211        0.180
+HSV H-S (n x n)      8       64              0        0.209        0.172
+HSV H-S (n x n)     16      256              0        0.201        0.159
+HSV H-S (n x n)     32     1024              0        0.191        0.148
+HSV H-S (n x n)     64     4096              0        0.194        0.152
+HSV H-S 7x9        7x9       63              0   (180 ve 256 sele sayisina tam bolunmuyor)
+SONUC: butun durumlarda kendi vektorumuz cv::calcHist ile birebir ayni (fark = 0).
+Sure: calcHist optimize (SIMD, paralel) oldugu icin daha hizli; kendi kodumuz tanimi birebir uygular.
+
+--- Parametre analizi ---
+Degerlendirme kumesi: 12 pozitif (ayni ROI'nin bozulmus halleri), 29 negatif (baska bolgeler).
+Pozitifler: kaydirma 4/8/16 px, parlaklik, kontrast, dondurme 10/20, olcek 0.9/1.1, bulaniklik, gurultu, JPEG.
+Negatifler: kahve.png'de ROI ile ortusmeyen 15 bolge, kedi.png'den 7, tugla.png'den 7 bolge.
+Olcut: Bhattacharyya uzakligi (histogram karsilastirmada standart; Gorev 3'te diger olcutler).
+AUC: rastgele bir pozitifin rastgele bir negatiften sorguya daha yakin olma olasiligi (1 = mukemmel).
+Ayirma payi > 0: tek bir esikle butun ornekler dogru ayrilir.
+
+4a) Sele sayisinin etkisi
+vektor            sele    boyut      AUC  ayirma payi  ort. poz. uzak.  ort. neg. uzak.
+marjinal BGR         4       12    0.957       -0.293            0.063            0.416
+marjinal BGR         8       24    0.937       -0.369            0.089            0.456
+marjinal BGR        16       48    0.928       -0.364            0.110            0.480
+marjinal BGR        32       96    0.922       -0.386            0.129            0.494
+marjinal BGR        64      192    0.899       -0.389            0.150            0.500
+ortak 3B BGR         4       64    0.937       -0.419            0.129            0.637
+ortak 3B BGR         8      512    0.899       -0.519            0.198            0.704
+ortak 3B BGR        16     4096    0.894       -0.489            0.267            0.757
+ortak 3B BGR        32    32768    0.882       -0.449            0.333            0.800
+HSV H-S (n x n)      4       16    0.937       -0.407            0.099            0.413
+HSV H-S (n x n)      8       64    0.937       -0.334            0.123            0.461
+HSV H-S (n x n)     16      256    0.899       -0.343            0.171            0.573
+HSV H-S (n x n)     32     1024    0.851       -0.351            0.222            0.598
+HSV H-S (n x n)     64     4096    0.851       -0.332            0.261            0.646
+Yorum: sele sayisi arttikca vektor uzar ve ayrinti artar, ama AUC her uc vektorde de duser
+(marjinal 0.957 -> 0.899, 3B 0.937 -> 0.882, H-S 0.937 -> 0.851). Kucuk bozulmalar (gurultu, JPEG,
+bulaniklik, kaydirma) pikselleri komsu selelere tasir; sele daraldikca bu daha cok sele degisimi
+demektir ve pozitiflerin uzakligi buyur. 3B histogram en hizli bozulur: hucre sayisi n^3 ile artar,
+her hucreye az piksel duser. Hicbir ayarda ayirma payi > 0 degil: parlaklik orneginde (0.6I+40)
+her renk histogrami baska bir bolge kadar uzaklasiyor (4b). Renk tek basina yetmez, Gorev 2'de doku
+ve sekil eklenir. Oneri: 8 sele. H-S'de 4 ile ayni AUC'yi verip 4 kat ayrinti tasir; birlesik
+vektorde H-S 8x8 (64 boyut) kullanildi. Ornek gosterim icin marjinalde 16 sele kullanildi.
+
+4b) Renk uzayi ve isik degisimi (16 sele; HS icin 16x16)
+Uzaklik / medyan negatif uzaklik: 0 = ayni, 1 = tipik baska bir bolge kadar farkli.
+vektor              0.5 x I    0.7 x I    1.3 x I     I + 40   gama 1.5
+marjinal BGR          1.309      1.049      0.710      0.906      0.499
+ortak 3B BGR          1.358      1.280      1.149      1.238      0.747
+HSV H-S (n x n)       0.051      0.041      0.896      1.400      0.666
+Yorum: H-S histogrami carpimsal karartmada (0.5I, 0.7I) neredeyse hic degismiyor (0.05): H ve S,
+R:G:B oranina baglidir ve V kullanilmaz. BGR histogramlarinda ayni karartma butun kutleyi baska
+selelere tasir, uzaklik tipik baska bir bolgeyi gecer (> 1). 1.3I'da ise kirmizi kanal 255'te
+doyar (kirpilir), oran bozulur ve H-S de etkilenir. Toplamsal degisimde (I+40) H-S en KOTU
+sonucu verir (1.40): sabit eklemek S = (max-min)/max degerini buyuk olcude dusurur. Yani hicbir
+renk vektoru her isik degisimine dayanikli degildir; Gorev 2'de doku/sekil vektorleri eklenir.
+
+4c) ROI boyutu ve L1 normalizasyonu (marjinal BGR, 16 sele)
+ROI merkezi sabit, kenar uzunlugu olceklenir. Normalize edilmemis (ham sayim) ve normalize vektorlerin
+orijinal ROI vektorune L1 uzakligi:
+   olcek     piksel  ham sayim L1 (piksel)    normalize L1 (0..2)
+    0.50      13225                 119025                  0.733
+    0.75      29584                  69948                  0.348
+    1.00      52900                      0                  0.000
+    1.25      81508                  85824                  0.301
+Yorum: ham sayimda uzaklik piksel sayisiyla buyur (on binler), farkli boyuttaki ROI'ler
+karsilastirilamaz. L1 normalizasyonundan sonra vektor bir olasilik dagilimidir ve uzaklik sadece
+renk dagilimindaki degisimi olcer: 0.75 ve 1.25'te ROI'ye giren/cikan tabak ve masa pikselleri
+(0.30-0.35), 0.5'te ise ROI sadece fincanin icini kapsadigi icin dagilim gercekten degisir (0.73).
