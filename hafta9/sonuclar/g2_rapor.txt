@@ -1,0 +1,49 @@
+=== Hafta 9 Gorev 2: 1000x1000 renkli BMP, gri tona cevirme, disk boyutu ===
+Kaynak: veri/kahve.png 600x400 -> 1000x1000 (INTER_CUBIC) -> sonuclar/g2_renkli_1000x1000.bmp
+BMP acildi: 1000x1000, 3 kanal, tip CV_8UC3 (8 bit isaretsiz, BGR sirasi)
+
+--- Gri donusum: Y = 0.299 R + 0.587 G + 0.114 B (ITU-R BT.601) ---
+yontem                                    sure (ms)  cv::cvtColor ile fark
+cv::cvtColor(COLOR_BGR2GRAY)                  0.214  -
+elle, sabit nokta (OpenCV formulu)            1.068  MAE 0.0000, en buyuk fark 0, birebir ayni %100.00, PSNR sonsuz
+elle, kayan nokta (0.299/0.587/0.114)         2.415  MAE 0.0012, en buyuk fark 1, birebir ayni %99.88, PSNR 77.43 dB
+(R+G+B)/3 (agirliksiz, karsilastirma)             -  MAE 5.2238, en buyuk fark 19, birebir ayni %9.25, PSNR 31.81 dB
+Butun 2^24 = 16 777 216 BGR rengi: elle sabit nokta vs cvtColor -> MAE 0.0000, en buyuk fark 0, birebir ayni %100.00, PSNR sonsuz
+Sabit noktali elle donusum (2^15 katsayilar) cvtColor ile her renkte birebir ayni. Kayan noktali
+surum katsayilari tam (0.299...) kullandigi icin yuvarlamanin sinirindaki pikselde 1 seviye farkli.
+Agirliksiz (R+G+B)/3 ise yesili az, maviyi cok sayar: insan gozu yesile en duyarlidir. Bu
+kirmizi-turuncu goruntude 19 seviyeye kadar fark (MAE 5.2) veriyor.
+
+Gri BMP kaydedildi: sonuclar/g2_gri_1000x1000.bmp. Tekrar okununca: 1000x1000, 1 kanal; kaydedilenle birebir ayni (kayipsiz)
+
+--- Disk boyutu: cozunurluk ve kanal sayisi ---
+Sikistirmasiz BMP = 54 bayt baslik + (gri ise 1024 bayt palet) + yukseklik x satir boyu,
+satir boyu = genislik x kanal, 4'un katina tamamlanir (satir dolgusu).
+dosya                     kanal  ham veri (bayt)       hesaplanan         diskte
+renkli 1000x1000              3          3000000          3000054        3000054
+gri 1000x1000                 1          1000000          1001078        1001078
+Oran renkli / gri = 2.9968 (kanal orani 3). Ham veri tam 3 kat; gri dosyada 1024 baytlik palet
+oldugu icin oran 3'ten biraz kucuk.
+
+Farkli cozunurlukler (ayni goruntu olceklendi):
+boyut        piksel   renkli hesap    renkli disk    dolgu      gri hesap       gri disk    dolgu
+250x250        0.06M         188054         188054      500          64078          64078      500
+500x500        0.25M         750054         750054        0         251078         251078        0
+999x999        1.00M        2997054        2997054     2997        1000078        1000078      999
+1000x1000      1.00M        3000054        3000054        0        1001078        1001078        0
+1001x1001      1.00M        3007058        3007058     1001        1006082        1006082     3003
+2000x2000      4.00M       12000054       12000054        0        4001078        4001078        0
+SONUC: butun durumlarda formulle hesaplanan boyut diskteki boyutla birebir ayni.
+999 ve 1001 genislikte satirlar 4'un katina tamamlanir: renkli 999 px satir 2997 -> 3000 bayt,
+gri 999 px satir 999 -> 1000 bayt. 1000 px'te 3000 ve 1000 zaten 4'un kati, dolgu yok.
+Boyut piksel sayisiyla dogrusal artar: kenar 2 katina cikinca dosya 4 kat buyur.
+
+Ayni goruntu farkli formatlarda (BMP sikistirmasiz, PNG kayipsiz, JPEG kayipli):
+format              renkli (KB)     gri (KB)       oran   geri okununca
+BMP                      2929.7        977.6       3.00   MAE 0.0000, en buyuk fark 0, birebir ayni %100.00, PSNR sonsuz
+PNG (seviye 3)           1405.5        475.6       2.96   MAE 0.0000, en buyuk fark 0, birebir ayni %100.00, PSNR sonsuz
+JPEG kalite 95            285.1        235.2       1.21   MAE 1.3587, en buyuk fark 36, birebir ayni %28.42, PSNR 42.08 dB
+JPEG kalite 75            116.3         99.4       1.17   MAE 2.2851, en buyuk fark 57, birebir ayni %18.34, PSNR 37.59 dB
+Yorum: BMP boyutu sadece cozunurluk ve kanal sayisina baglidir, icerikten bagimsizdir.
+PNG ve JPEG boyutu icerige baglidir; renkli/gri orani 3'ten farklidir, cunku renk kanallari
+birbiriyle iliskilidir ve sikistirma bu tekrari kullanir. JPEG kayiplidir (PSNR sonlu).

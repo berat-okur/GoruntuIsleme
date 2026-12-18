@@ -25,7 +25,7 @@ Most exercises are written in **C++ with OpenCV**. Some include **CUDA** version
 | 5 | `Hafta5`, `Hafta_5_Odev` | Custom grayscale conversion and histogram, image comparison, pseudo-color palettes, CUDA grayscale and histogram kernels (`atomicAdd`) | C++, CUDA |
 | 6 | `hafta6` | Median filtering, Canny, standard and probabilistic Hough line transform, CUDA Hough | C++, CUDA |
 | 7 | `Hafta_7` | Signals and frequency domain: DFT, magnitude spectrum, frequency-domain filtering | C++ |
-| 9 | `hafta9` | Skin detection in RGB and YCbCr color spaces | C++ |
+| 9 | [`hafta9`](hafta9/README.md) | **Color images**: 1000x1000 BMP to grayscale (bit-exact with `cvtColor`) and BMP file-size analysis, 8K BMP per-pixel division with 6 timed methods, HSV/HSI/YUV/Lab conversions validated against OpenCV, skin detection in RGB/YCbCr/HSV measured on the Monk Skin Tone scale | C++ |
 | 9 | [`Hafta9_Odev`](Hafta9_Odev/README.md) | Motion-based ROI with skin detection on webcam video, red circular traffic sign detection | C++ |
 | 10 | [`Hafta10`](Hafta10/README.md) | **Stereo matching**: StereoBM/SGBM, custom block matching, SAD/SSD/ZNCC, Semi-Global Matching, sparse stereo, accuracy evaluation | C++ |
 | 11 | [`Hafta11`](Hafta11/README.md) | **Feature extraction**: local histogram mode filter, LBP, HOG, SIFT, ORB; FAST/BRIEF/ORB/SIFT/HOG/LBP/color histogram comparison under rotation, scale, lighting, blur and noise (LBP, HOG, BRIEF from scratch) | C++ |

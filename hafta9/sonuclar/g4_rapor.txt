@@ -1,0 +1,58 @@
+=== Hafta 9 Gorev 4: BMP goruntuyu HSV, HSI, YUV ve CIE Lab uzaylarina donusturme ===
+Girdi: sonuclar/g4_ornek_rgb.bmp, 600x400, 3 kanal 8 bit (OpenCV bellekte B, G, R sirasiyla tutar)
+
+--- Dogrulama: elle donusum vs cv::cvtColor ---
+uzay      elle ms  OpenCV ms   fark
+HSV          1.45       0.18   MAE 0.0072, en buyuk fark 1, birebir ayni %99.28, PSNR 69.57 dB
+YUV          1.09       0.11   MAE 0.1259, en buyuk fark 1, birebir ayni %87.41, PSNR 57.13 dB
+Lab         11.70       0.59   MAE 0.1560, en buyuk fark 2, birebir ayni %84.83, PSNR 55.96 dB
+HSI          8.17          -   OpenCV'de yok, asagida ters donusumle dogrulandi
+HSV ve YUV'da en buyuk fark 1, Lab'da 2 seviye. OpenCV 8 bit donusumleri sabit noktali tamsayi
+aritmetigi ve arama tablolari kullanir (Lab'da gama ve kup kok icin ara degerli tablo); biz double
+hesaplayip yuvarliyoruz. Formuller ayni, farklar yuvarlama sinirindaki piksellerde. HSV tonunda
+0 ile 179 komsu sayildi (ton donguseldir).
+
+HSI'nin OpenCV karsiligi yok. Dogrulama: BGR -> HSI (8 bit) -> BGR, orijinalle karsilastirma:
+  MAE 0.3523, en buyuk fark 3, birebir ayni %67.34, PSNR 52.06 dB
+  Kayip sadece 8 bit nicemlemeden: H 360 dereceyi 256 seviyeye, S ve I 0..1 araligini 256 seviyeye
+  yuvarlaniyor. Ileri ve geri formuller tutarli (en buyuk fark 3 seviye, PSNR > 50 dB).
+
+Bilinen renkler (B,G,R) -> HSV (OpenCV) / HSI (elle) / YUV / Lab (OpenCV):
+  kirmizi  HSV(  0,255,255)  HSI(  0,255, 85)  YUV( 76, 91,255)  Lab(136,208,195)
+  yesil    HSV( 60,255,255)  HSI( 85,255, 85)  YUV(150, 54,  0)  Lab(224, 42,211)
+  mavi     HSV(120,255,255)  HSI(170,255, 85)  YUV( 29,239,103)  Lab( 82,207, 20)
+  beyaz    HSV(  0,  0,255)  HSI(  0,  0,255)  YUV(255,128,128)  Lab(255,128,128)
+  gri      HSV(  0,  0,128)  HSI(  0,  0,128)  YUV(128,128,128)  Lab(137,128,128)
+  turuncu  HSV( 15,255,255)  HSI( 21,255,128)  YUV(151, 54,219)  Lab(171,171,202)
+  Kirmizi: HSV ve HSI'da H = 0; yesil HSV'de 60 (120/2), HSI'da 85 (120*255/360). Gri ve beyazda
+  S = 0 ve ton tanimsiz (0 yazilir). Lab'da gri/beyaz icin a = b = 128 (renksiz).
+
+--- BMP kayit ---
+  sonuclar/g4_cikti_hsv.bmp    720054 bayt, tekrar okununca birebir ayni
+  sonuclar/g4_cikti_hsi.bmp    720054 bayt, tekrar okununca birebir ayni
+  sonuclar/g4_cikti_yuv.bmp    720054 bayt, tekrar okununca birebir ayni
+  sonuclar/g4_cikti_cielab.bmp 720054 bayt, tekrar okununca birebir ayni
+Not: BMP 'renk uzayi' bilgisi tasimaz; 3 kanal B,G,R gibi gosterilir. Goruntuleyicide acildiginda
+renkler anlamsiz gorunur (ornegin HSV'nin H kanali mavi kanal olarak). Anlamli gorunum icin
+kanallar ayri ayri gri goruntu olarak cizildi (g4_kanallar.png).
+
+--- Analiz ---
+a) 8 bit gidis-donus kaybi: BGR -> uzay -> BGR
+  HSV                    MAE 0.4900, en buyuk fark 4, birebir ayni %60.23, PSNR 49.68 dB
+  HSV_FULL (H 0..255)    MAE 0.4057, en buyuk fark 4, birebir ayni %62.41, PSNR 51.45 dB
+  YUV                    MAE 0.3434, en buyuk fark 1, birebir ayni %65.66, PSNR 52.77 dB
+  YCrCb                  MAE 0.3764, en buyuk fark 1, birebir ayni %62.36, PSNR 52.37 dB
+  Lab                    MAE 0.4872, en buyuk fark 4, birebir ayni %55.50, PSNR 50.52 dB
+  HSI (elle)             MAE 0.3523, en buyuk fark 3, birebir ayni %67.34, PSNR 52.06 dB
+  En kayipli HSV: H 360 dereceyi 180 seviyeye sikistirir (2 derecelik adim). HSV_FULL 256 seviye
+  kullanir ve kaybi azaltir. YUV ve YCrCb neredeyse kayipsiz (dogrusal donusum). Lab, 8 bitte L'yi
+  0..100 -> 0..255 ve a, b'yi tam sayiya yuvarladigi icin hafif kayipli.
+
+b) HSV tonu (altigen yaklasim) vs HSI tonu (aci): doygun 232578 pikselde fark ortalama 0.79, medyan 0.71,
+   en buyuk 2.12 derece. HSV tonu renk altigeninde dogrusal parcali, HSI tonu gercek aci (arccos);
+   0/60/120/... derecelerde ayni, aralarda en fazla ~2 derece farkli: iki tanim pratikte esdeger.
+
+c) Kanallarin anlami (bu goruntude):
+   HSV: H ortalamasi 10.5 (x2 = 21 derece: turuncu-kirmizi), S ortalamasi 185/255 (doygun renkler)
+   Lab: a ortalamasi 155 (> 128: kirmiziya kayik), b ortalamasi 161 (> 128: sariya kayik)
+   YUV: Y parlaklik (gri goruntuyle ayni), U mavi farki, V kirmizi farki: V parlak = kirmizi bolgeler.

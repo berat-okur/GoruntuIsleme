@@ -1,0 +1,48 @@
+=== Hafta 9 Gorev 3: 8K BMP, her pikseli 2'ye bolme, hassas sure olcumu ===
+Olusturuldu: 7680x4320, 3 kanal (kahve.png 16:9 kesiti buyutuldu), BMP yazma 127 ms
+Acildi: 7680x4320, 3 kanal, surekli bellek, 99.5 MB veri, dosya 99532854 bayt (= 54 + 99532800), acma 75 ms
+Acma ve kaydetme sureleri asagidaki duzenleme suresine DAHIL DEGILDIR.
+
+Saat: std::chrono::steady_clock, cozunurluk 1 ns. Her yontem: 1 isinma + 10 olcum.
+Makine: 2 donanim is parcacigi, OpenCV 2 is parcacigi kullaniyor.
+yontem                              en kisa     medyan    en uzun   Mpiksel/s   referansla (v/2 tamsayi) fark
+1) at<Vec3b>(y,x) dongusu           40.44ms    41.00ms    45.90ms         809   birebir ayni
+2) satir isaretcisi, v >> 1         32.06ms    32.37ms    38.24ms        1025   birebir ayni
+3) surekli bellek, tek dongu        31.32ms    31.62ms    32.02ms        1049   birebir ayni
+4) cv::LUT (arama tablosu)          37.51ms    40.39ms    43.87ms         821   birebir ayni
+5) cv::parallel_for_ satirlar       28.26ms    32.00ms    37.44ms        1037   birebir ayni
+6) OpenCV aritmetigi img / 2        22.89ms    23.60ms    26.53ms        1406   25087218 deger farkli (25.2%)
+Kontrol: yontem 2 bir kez cv::getTickCount ile: 34.21 ms (chrono ile ayni duzeyde olmali).
+
+img / 2 neden farkli? OpenCV aritmetigi sonucu en yakin tamsayiya yuvarlar (saturate_cast,
+esitlikte cift sayiya: banker's rounding); C++ tamsayi bolmesi ise asagi yuvarlar:
+  v        :    0    1    2    3    4    5    6    7  254  255
+  v / 2 (C++):    0    0    1    1    2    2    3    3  127  127
+  img / 2   :    0    0    1    2    2    2    3    4  127  128
+  1.5 -> 2, 2.5 -> 2, 3.5 -> 4: tek sayilarin yarisi 1 fazla. Gorev 'her piksel degerini 2'ye bol'
+  dedigi icin referans olarak tamsayi bolmesi alindi; iki tanim da gecerlidir, fark en fazla 1.
+  8K goruntude img/2 vs v/2: MAE 0.2520, en buyuk fark 1, birebir ayni %74.80, PSNR 54.12 dB
+
+Kontrol: kanal ortalamalari once (51.44, 86.07, 161.36), sonra (25.47, 42.78, 80.43); oran 0.4975
+  Oran 0.5'ten biraz kucuk: tek degerlerde 0.5 asagi yuvarlanir (ortalama -0.25).
+  Sonucun en buyuk degeri 127 (255 / 2 = 127): goruntu yaklasik yarisi kadar karardi.
+
+Kaydedildi: sonuclar/g3_8k_duzenlenmis.bmp (99532854 bayt), kaydetme 139 ms. Tekrar okununca duzenlenmis goruntuyle birebir ayni.
+Toplam akista: acma 75 ms + duzenleme ~32 ms (yontem 2) + kaydetme 139 ms. Disk G/C islemi
+duzenlemenin kendisinden uzun surebilir; bu yuzden olcum sadece duzenleme kismini kapsar.
+
+Yorum:
+- at<Vec3b>(y,x) her erisimde satir*adim + sutun*3 hesaplar; derleyici bunu kismen optimize eder,
+  ama satir isaretcisi her satirda adresi bir kez alir ve ic dongu duz bir dizi olur.
+- Satir isaretcisi (2) ve tek dongu (3) ayni isi yapar; aralarindaki fark olcum gurultusu duzeyinde
+  (bu 2 cekirdekli sanal makinede sureler calistirmadan calistirmaya +-%20 oynuyor). Asil maliyet
+  99.5 MB'yi okuyup yazmak: islem cok basit oldugu icin hesaptan cok bellek erisimi belirleyici.
+- cv::LUT bu islemde basit donguden hizli degil: her deger icin tablodan okuma, tek bir kaydirma
+  (>> 1) isleminden pahali. LUT'un avantaji karmasik fonksiyonlarda (gama, log) ortaya cikar.
+- cv::parallel_for_ 2 cekirdekle hizlaniyor ama 2 kat degil: bellek bant genisligi iki cekirdek
+  arasinda paylasiliyor.
+- OpenCV'nin img / 2 islemi ve parallel_for_ en hizli ikili (siralari olcumden olcume degisir).
+  img / 2 SIMD vektor komutlariyla tek komutta 16-32 bayt isler ve paraleldir; ama yuvarlamasi
+  tamsayi bolmesinden farkli (asagida).
+- Olcumde en kisa sure gercek maliyete en yakin olandir (isletim sistemi kesintisi en az); medyan
+  tipik durumu gosterir. Tek olcum yaniltici olabilir (en uzun sutun).
