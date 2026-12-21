@@ -60,7 +60,7 @@ int main(int argc, char** argv) {
     r.satir("");
     r.satir(fmt("Egitim ve test kumelerinde ortak resim sayisi: %d (0 olmali)", ortak));
     CV_Assert(ortak == 0);
-    r.satir("Test resimleri sadece Gorev 4'te (tahmin) kullanilir. Egitimin hicbir asamasinda");
+    r.satir("Test resimleri sadece tahminde kullanilir (Gorev 2 k-NN ve Gorev 4). Egitimin hicbir asamasinda");
     r.satir("(trainAuto capraz dogrulamasi, parametre secimi, normalizasyon) test resmi yoktur:");
     r.satir("normalizasyon her resmin kendi vektorunu kullanir, kume istatistigi gerektirmez.");
 

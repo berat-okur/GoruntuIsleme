@@ -173,7 +173,7 @@ Yorum:
 - Renk ve LBP eklemek HOG'a göre bir şey kazandırmadı: ikisi de %93.2. RTrees her bölmede en ayırt edici öznitelikleri seçtiği için zayıf parçalar sonucu bozmuyor, ama iyileştirmiyor da.
 - Görev 2'de durum farklıydı: eşit ağırlıklı D'de HOG tek başına %88.4 verirken üç parça birlikte %74.8 verdi. k-NN zayıf parçayı ayıklayamıyor, RTrees ayıklayabiliyor.
 
-Not: En iyi model, ödevin istediği gibi test doğruluğuna göre seçildi. Görev 3'teki eğitim içi çapraz doğrulamada RTrees ile doğrusal SVM eşit (%91.6), RBF SVM bir resim geride. Yani test kümesindeki üstünlük (5 resim) küçük bir fark.
+Not: En iyi model, ödevin istediği gibi test doğruluğuna göre seçildi. Görev 3'teki eğitim içi çapraz doğrulamada RTrees ile doğrusal SVM eşit (%91.6), RBF SVM iki resim geride (%91.0). Yani test kümesindeki üstünlük (5 resim) küçük bir fark.
 
 ## Görev 5 - Yanlış sınıflandırılan resimler
 

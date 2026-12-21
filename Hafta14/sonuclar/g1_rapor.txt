@@ -11,7 +11,7 @@ Tohum (seed): 42, egitim orani: 70%, sinif basina en fazla 100 resim
   toplam                      491      344      147      29.9%
 
 Egitim ve test kumelerinde ortak resim sayisi: 0 (0 olmali)
-Test resimleri sadece Gorev 4'te (tahmin) kullanilir. Egitimin hicbir asamasinda
+Test resimleri sadece tahminde kullanilir (Gorev 2 k-NN ve Gorev 4). Egitimin hicbir asamasinda
 (trainAuto capraz dogrulamasi, parametre secimi, normalizasyon) test resmi yoktur:
 normalizasyon her resmin kendi vektorunu kullanir, kume istatistigi gerektirmez.
 
@@ -20,7 +20,7 @@ Oznitelikler (her resim once 128 x 128'e getirilir):
   LBP  : riu2 P=8 R=1, Gauss s=2, 4 x 4 izgara x 10 kod     160 boyut
   HOG  : 128x128 pencere, 16x16 hucre, 2x2 blok, 9 sele     1764 boyut
   Her parca L2 normalize edilir, 1/sqrt(3) ile carpilip uc uca eklenir (satir uzunlugu 1).
-  Oznitelik cikarma: 491 resim, 2335 ms (resim basina 4.8 ms)
+  Oznitelik cikarma: 491 resim, 1694 ms (resim basina 3.4 ms)
 
 Egitim oznitelik matrisi : 344 x 1988, CV_32F
 Egitim etiket vektoru    : 344 x 1, CV_32S
