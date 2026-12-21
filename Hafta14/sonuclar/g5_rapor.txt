@@ -1,0 +1,68 @@
+Hafta 14 - Gorev 5: yanlis siniflandirilan test resimleri
+============================================================
+Model: RTrees, butun oznitelikler (renk + LBP + HOG)
+Yanlis siniflandirilan: 10 / 147 test resmi
+
+Her hata icin: T = tahmin edilen siniftaki en yakin egitim resmi, G = gercek siniftaki en yakin
+egitim resmi (birlesik uzaklik D ile). Parca uzakliklari: kucuk = daha benzer.
+'T daha yakin' olan parcalar, modeli yanlis sinifa ceken parcalardir.
+
+ 1) airplanes/image_0002.jpg : gercek airplanes, tahmin butterfly
+    T = butterfly/image_0028.jpg     D = 0.259   renk 0.313  LBP 0.254  HOG 0.209
+    G = airplanes/image_0643.jpg     D = 0.338   renk 0.537  LBP 0.218  HOG 0.258
+    T daha yakin olan parcalar: renk, hog
+
+ 2) airplanes/image_0262.jpg : gercek airplanes, tahmin bonsai
+    T = bonsai/image_0117.jpg        D = 0.314   renk 0.425  LBP 0.282  HOG 0.234
+    G = airplanes/image_0453.jpg     D = 0.338   renk 0.513  LBP 0.227  HOG 0.275
+    T daha yakin olan parcalar: renk, hog
+
+ 3) airplanes/image_0377.jpg : gercek airplanes, tahmin butterfly
+    T = butterfly/image_0071.jpg     D = 0.378   renk 0.627  LBP 0.312  HOG 0.195
+    G = airplanes/image_0314.jpg     D = 0.223   renk 0.378  LBP 0.173  HOG 0.119
+    T daha yakin olan parcalar: yok
+
+ 4) airplanes/image_0210.jpg : gercek airplanes, tahmin bonsai
+    T = bonsai/image_0063.jpg        D = 0.215   renk 0.346  LBP 0.166  HOG 0.133
+    G = airplanes/image_0209.jpg     D = 0.214   renk 0.367  LBP 0.162  HOG 0.112
+    T daha yakin olan parcalar: renk
+
+ 5) Motorbikes/image_0315.jpg : gercek Motorbikes, tahmin bonsai
+    T = bonsai/image_0048.jpg        D = 0.211   renk 0.339  LBP 0.166  HOG 0.128
+    G = Motorbikes/image_0171.jpg    D = 0.197   renk 0.390  LBP 0.112  HOG 0.088
+    T daha yakin olan parcalar: renk
+
+ 6) Motorbikes/image_0258.jpg : gercek Motorbikes, tahmin bonsai
+    T = bonsai/image_0120.jpg        D = 0.171   renk 0.267  LBP 0.131  HOG 0.114
+    G = Motorbikes/image_0171.jpg    D = 0.210   renk 0.383  LBP 0.122  HOG 0.123
+    T daha yakin olan parcalar: renk, hog
+
+ 7) Motorbikes/image_0153.jpg : gercek Motorbikes, tahmin butterfly
+    T = butterfly/image_0047.jpg     D = 0.278   renk 0.340  LBP 0.275  HOG 0.219
+    G = Motorbikes/image_0204.jpg    D = 0.233   renk 0.330  LBP 0.215  HOG 0.154
+    T daha yakin olan parcalar: yok
+
+ 8) watch/image_0041.jpg : gercek watch, tahmin butterfly
+    T = butterfly/image_0024.jpg     D = 0.339   renk 0.630  LBP 0.215  HOG 0.172
+    G = watch/image_0076.jpg         D = 0.348   renk 0.610  LBP 0.267  HOG 0.167
+    T daha yakin olan parcalar: lbp
+
+ 9) watch/image_0020.jpg : gercek watch, tahmin butterfly
+    T = butterfly/image_0028.jpg     D = 0.267   renk 0.454  LBP 0.182  HOG 0.166
+    G = watch/image_0076.jpg         D = 0.255   renk 0.330  LBP 0.226  HOG 0.209
+    T daha yakin olan parcalar: lbp, hog
+
+10) bonsai/image_0064.jpg : gercek bonsai, tahmin watch
+    T = watch/image_0105.jpg         D = 0.303   renk 0.483  LBP 0.280  HOG 0.147
+    G = bonsai/image_0083.jpg        D = 0.289   renk 0.407  LBP 0.311  HOG 0.147
+    T daha yakin olan parcalar: lbp, hog
+
+Hata sayisi (gercek -> tahmin):
+  airplanes   -> bonsai      2
+  airplanes   -> butterfly   2
+  Motorbikes  -> bonsai      2
+  Motorbikes  -> butterfly   1
+  watch       -> butterfly   2
+  bonsai      -> watch       1
+
+Ciktilar: g5_hatalar.png, g5_hatalar.csv, g5_rapor.txt

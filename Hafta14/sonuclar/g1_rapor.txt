@@ -1,0 +1,31 @@
+Hafta 14 - Gorev 1: veri hazirlama ve oznitelik matrisi
+============================================================
+Tohum (seed): 42, egitim orani: 70%, sinif basina en fazla 100 resim
+
+  sinif         klasorde  secilen   egitim     test test orani
+  airplanes          800      100       70       30      30.0%
+  Motorbikes         798      100       70       30      30.0%
+  watch              239      100       70       30      30.0%
+  bonsai             128      100       70       30      30.0%
+  butterfly           91       91       64       27      29.7%
+  toplam                      491      344      147      29.9%
+
+Egitim ve test kumelerinde ortak resim sayisi: 0 (0 olmali)
+Test resimleri sadece Gorev 4'te (tahmin) kullanilir. Egitimin hicbir asamasinda
+(trainAuto capraz dogrulamasi, parametre secimi, normalizasyon) test resmi yoktur:
+normalizasyon her resmin kendi vektorunu kullanir, kume istatistigi gerektirmez.
+
+Oznitelikler (her resim once 128 x 128'e getirilir):
+  renk : HSV H-S histogrami 8 x 8                          64 boyut
+  LBP  : riu2 P=8 R=1, Gauss s=2, 4 x 4 izgara x 10 kod     160 boyut
+  HOG  : 128x128 pencere, 16x16 hucre, 2x2 blok, 9 sele     1764 boyut
+  Her parca L2 normalize edilir, 1/sqrt(3) ile carpilip uc uca eklenir (satir uzunlugu 1).
+  Oznitelik cikarma: 491 resim, 2335 ms (resim basina 4.8 ms)
+
+Egitim oznitelik matrisi : 344 x 1988, CV_32F
+Egitim etiket vektoru    : 344 x 1, CV_32S
+Test oznitelik matrisi   : 147 x 1988, CV_32F
+Test etiket vektoru      : 147 x 1, CV_32S
+Ornek: egitim satiri 0 = airplanes/image_0160.jpg, etiket 0 (airplanes), |satir| = 1.0000
+
+Ciktilar: bolunme.csv, oznitelikler.yml.gz, g1_ornekler.png, g1_oznitelikler.png, g1_rapor.txt

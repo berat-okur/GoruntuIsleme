@@ -1,0 +1,11 @@
+no,test_resmi,gercek,tahmin,en_yakin_T,en_yakin_G,renk_T,renk_G,lbp_T,lbp_G,hog_T,hog_G
+1,airplanes/image_0002.jpg,airplanes,butterfly,butterfly/image_0028.jpg,airplanes/image_0643.jpg,0.313278,0.536728,0.253886,0.2181,0.208969,0.257715
+2,airplanes/image_0262.jpg,airplanes,bonsai,bonsai/image_0117.jpg,airplanes/image_0453.jpg,0.425372,0.513338,0.281623,0.226876,0.233939,0.274623
+3,airplanes/image_0377.jpg,airplanes,butterfly,butterfly/image_0071.jpg,airplanes/image_0314.jpg,0.626743,0.378439,0.312308,0.172905,0.194713,0.118638
+4,airplanes/image_0210.jpg,airplanes,bonsai,bonsai/image_0063.jpg,airplanes/image_0209.jpg,0.345709,0.36686,0.165594,0.162313,0.132853,0.112243
+5,Motorbikes/image_0315.jpg,Motorbikes,bonsai,bonsai/image_0048.jpg,Motorbikes/image_0171.jpg,0.339115,0.389614,0.165633,0.112312,0.128371,0.0884452
+6,Motorbikes/image_0258.jpg,Motorbikes,bonsai,bonsai/image_0120.jpg,Motorbikes/image_0171.jpg,0.266916,0.38329,0.131245,0.122014,0.114205,0.123237
+7,Motorbikes/image_0153.jpg,Motorbikes,butterfly,butterfly/image_0047.jpg,Motorbikes/image_0204.jpg,0.339963,0.330309,0.275319,0.215147,0.218521,0.153526
+8,watch/image_0041.jpg,watch,butterfly,butterfly/image_0024.jpg,watch/image_0076.jpg,0.629778,0.609956,0.215081,0.267382,0.171878,0.167107
+9,watch/image_0020.jpg,watch,butterfly,butterfly/image_0028.jpg,watch/image_0076.jpg,0.45355,0.329959,0.182499,0.226112,0.166143,0.209384
+10,bonsai/image_0064.jpg,bonsai,watch,watch/image_0105.jpg,bonsai/image_0083.jpg,0.482705,0.406917,0.279675,0.311474,0.147293,0.147353

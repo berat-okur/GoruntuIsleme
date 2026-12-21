@@ -1,0 +1,34 @@
+Hafta 14 - Gorev 3: cv::ml::SVM ve cv::ml::RTrees egitimi
+============================================================
+Egitim matrisi: 344 x 1988 CV_32F, etiketler 344 x 1 CV_32S. Test kumesi bu programda okunmaz.
+
+--- SVM dogrusal ---
+  trainAuto (10 katli capraz dogrulama, egitim kumesi icinde) ile secilen: C = 12.5
+  destek vektoru sayisi: 217 (egitim resimlerinin %63'i)
+  (OpenCV dogrusal cekirdekte her sinif cifti icin destek vektorlerini tek bir agirlik vektorune sikistirir: dosyada 10 vektor = 5 sinifin 10 cifti)
+  egitim suresi: 1.5 s, egitim kumesindeki dogruluk: %100.0
+  kaydedildi: modeller/svm_dogrusal.yml.gz (2574 KB)
+
+--- SVM RBF ---
+  trainAuto (10 katli capraz dogrulama, egitim kumesi icinde) ile secilen: C = 312.5, gamma = 0.03375
+  destek vektoru sayisi: 218 (egitim resimlerinin %63'i)
+  egitim suresi: 23.3 s, egitim kumesindeki dogruluk: %100.0
+  kaydedildi: modeller/svm_rbf.yml.gz (2460 KB)
+
+--- RTrees ---
+  agac: 300, en fazla derinlik: 25, bolmede denenen oznitelik: sqrt(1988) ~ 44
+  egitim suresi: 1.0 s, egitim kumesindeki dogruluk: %100.0
+  kaydedildi: modeller/rtrees.yml.gz (328 KB)
+
+Kayit kontrolu: dosyadan yuklenen model, bellekteki modelle ayni tahminleri veriyor mu?
+  SVM dogrusal   344 / 344 egitim resminde ayni tahmin
+  SVM RBF        344 / 344 egitim resminde ayni tahmin
+  RTrees         344 / 344 egitim resminde ayni tahmin
+
+Egitim kumesi icinde 5 katli capraz dogrulama (her katta model bastan egitilir, SVM'de
+parametreler de o katin egitim kisminda trainAuto ile secilir; test kumesi kullanilmaz):
+  SVM dogrusal   %91.6  (5 s)
+  SVM RBF        %91.0  (72 s)
+  RTrees         %91.6  (4 s)
+
+Ciktilar: modeller/svm_dogrusal.yml.gz, modeller/svm_rbf.yml.gz, modeller/rtrees.yml.gz, g3_rapor.txt

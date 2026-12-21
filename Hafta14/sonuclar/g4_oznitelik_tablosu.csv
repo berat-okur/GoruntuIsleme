@@ -1,0 +1,5 @@
+model,oznitelikler,boyut,test_dogrulugu
+rtrees,renk,64,0.598639
+rtrees,lbp,160,0.748299
+rtrees,hog,1764,0.931973
+rtrees,hepsi,1988,0.931973

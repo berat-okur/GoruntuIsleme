@@ -1,0 +1,71 @@
+Hafta 14 - Gorev 2: kendi k-NN siniflandiricimiz ve cv::ml::KNearest
+============================================================
+Egitim: 344 resim, test: 147 resim, oznitelik boyutu 1988 (renk + LBP + HOG)
+Kendi k-NN: test resminin butun egitim resimlerine uzakligi hesaplanir, en yakin k tanesinin
+cogunluk oyu alinir. Oylar esitse en yakin komsusu daha yakin olan sinif secilir.
+
+  yontem                                k = 1    k = 3    k = 5
+  kendi k-NN, birlesik uzaklik D        74.8%    71.4%    74.1%
+  kendi k-NN, Oklid                     72.8%    70.7%    69.4%
+  cv::ml::KNearest (Oklid)              72.8%    66.7%    72.8%
+
+Kendi Oklid k-NN'imiz ile cv::ml::KNearest'in tahmin uyumu (147 test resmi):
+  k = 1: 147 / 147 ayni
+  k = 3: 132 / 147 ayni
+     test 29: kendi watch, KNearest Motorbikes, komsular: watc Moto bons 
+     test 47: kendi bonsai, KNearest watch, komsular: bons butt watc 
+     test 61: kendi watch, KNearest airplanes, komsular: watc airp Moto 
+     test 69: kendi bonsai, KNearest watch, komsular: bons watc butt 
+     test 75: kendi watch, KNearest Motorbikes, komsular: watc bons Moto 
+     test 93: kendi butterfly, KNearest Motorbikes, komsular: butt Moto bons 
+     test 104: kendi butterfly, KNearest airplanes, komsular: butt bons airp 
+     test 115: kendi bonsai, KNearest airplanes, komsular: bons airp butt 
+     test 117: kendi bonsai, KNearest Motorbikes, komsular: bons Moto watc 
+     test 122: kendi bonsai, KNearest airplanes, komsular: bons butt airp 
+     test 130: kendi watch, KNearest Motorbikes, komsular: watc Moto bons 
+     test 137: kendi butterfly, KNearest Motorbikes, komsular: butt watc Moto 
+     test 138: kendi butterfly, KNearest airplanes, komsular: butt airp watc 
+     test 139: kendi watch, KNearest Motorbikes, komsular: watc Moto butt 
+     test 142: kendi butterfly, KNearest airplanes, komsular: butt Moto airp 
+  k = 5: 136 / 147 ayni
+     test 7: kendi butterfly, KNearest airplanes, komsular: butt butt airp bons airp 
+     test 25: kendi bonsai, KNearest airplanes, komsular: bons bons airp airp Moto 
+     test 29: kendi watch, KNearest airplanes, komsular: watc Moto bons butt airp 
+     test 43: kendi bonsai, KNearest Motorbikes, komsular: bons bons Moto Moto watc 
+     test 75: kendi bonsai, KNearest Motorbikes, komsular: watc bons Moto bons Moto 
+     test 80: kendi bonsai, KNearest watch, komsular: Moto bons bons watc watc 
+     test 89: kendi bonsai, KNearest watch, komsular: bons bons watc airp watc 
+     test 100: kendi butterfly, KNearest bonsai, komsular: airp butt bons bons butt 
+     test 107: kendi butterfly, KNearest watch, komsular: butt butt watc watc bons 
+     test 113: kendi bonsai, KNearest watch, komsular: bons bons watc Moto watc 
+     test 122: kendi butterfly, KNearest airplanes, komsular: bons butt airp airp butt 
+  Farklar sadece oylarin esit oldugu durumlarda cikabilir: KNearest esitlikte kucuk etiket
+  numarasini secer, bizim gerceklememiz en yakin komsusu daha yakin olan sinifi secer.
+
+Kendi k-NN (D), k = 1 karisiklik matrisi:
+  gercek\tahmin  airplanes Motorbikes      watch     bonsai  butterfly duyarlilik
+  airplanes              25          4          0          0          1        83%
+  Motorbikes              0         28          1          1          0        93%
+  watch                   2          4         22          2          0        73%
+  bonsai                  1          5          1         22          1        73%
+  butterfly               1          4          3          6         13        48%
+
+cv::ml::KNearest, k = 1 karisiklik matrisi:
+  gercek\tahmin  airplanes Motorbikes      watch     bonsai  butterfly duyarlilik
+  airplanes              23          2          2          2          1        77%
+  Motorbikes              1         26          0          3          0        87%
+  watch                   2          2         22          4          0        73%
+  bonsai                  3          2          1         21          3        70%
+  butterfly               2          2          2          6         15        56%
+
+D'nin parcalari tek basina (kendi k-NN, k = 1):
+  renk (Bhattacharyya)     46.3%
+  LBP (Bhattacharyya)      74.1%
+  HOG (1 - kosinus)        88.4%
+
+Sure (147 test x 344 egitim uzaklik hesabi):
+  birlesik uzaklik D : 115 ms
+  Oklid             : 86 ms
+  KNearest egitimi  : 1.26 ms (sadece veriyi saklar)
+
+Ciktilar: g2_rapor.txt, g2_karisiklik_kendi_knn_D.png, g2_karisiklik_knearest.png, g2_tahminler.yml

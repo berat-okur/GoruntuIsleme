@@ -31,6 +31,7 @@ Most exercises are written in **C++ with OpenCV**. Some include **CUDA** version
 | 11 | [`Hafta11`](Hafta11/README.md) | **Feature extraction**: local histogram mode filter, LBP, HOG, SIFT, ORB; FAST/BRIEF/ORB/SIFT/HOG/LBP/color histogram comparison under rotation, scale, lighting, blur and noise (LBP, HOG, BRIEF from scratch) | C++ |
 | 12 | [`Hafta12`](Hafta12/README.md) | **Template matching**: 6 OpenCV methods, threshold + NMS fixture inspection, custom NumPy SSD/NCC (FFT + integral image), conveyor part counting with tracking, threshold analysis | Python |
 | 13 | [`Hafta13`](Hafta13/README.md) | **Feature vectors**: ROI color histograms (BGR, 3D, H-S), LBP (uniform/riu2, grid), HOG (bit-exact with `cv::HOGDescriptor`), color and Hu moments, combined vector; 8 similarity measures validated against `cv::compareHist` and a proposed combined distance, sliding-window search | C++ |
+| 14 | [`Hafta14`](Hafta14/README.md) | **Object classification** (Caltech-101, 5 classes): stratified 70/30 split, color + LBP + HOG feature matrix, own k-NN with last week's combined distance vs `cv::ml::KNearest`, `cv::ml::SVM` (linear/RBF, `trainAuto`) and `cv::ml::RTrees` saved/loaded from files, confusion matrices, feature ablation, error analysis | C++ |
 
 ## 🛠️ Build
 
