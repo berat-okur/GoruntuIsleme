@@ -1,0 +1,23 @@
+Hafta 9 Odev - Gorev 1: hareketli ROI icinde ten tespiti
+============================================================
+Islenen kare: 159 (ilk kare sadece onceki kare olarak kullanilir)
+Parametreler: fark esigi 25, en az hareketli piksel 1500, en kucuk kontur alani 500, ROI payi 20 px
+Ten kurali: YCrCb (Cr 133-173, Cb 77-127) VE HSV (H 0-25, S 30-180, V 60-255)
+
+Hareket tespiti (gercek: figur kare 21-139 arasinda hareket ediyor):
+  dogru karar: 132 / 159 kare (%83.0)
+  hareketli kare dogru bulundu: 92, yanlis alarm: 0, kacirilan: 27
+
+Ten tespiti (hareketli 119 karede, gercek ten maskesiyle piksel piksel):
+  kesinlik (tespit edilenin ne kadari gercekten ten): %48.9
+  duyarlilik (gercek tenin ne kadari bulundu)      : %71.1
+  F1                                                : %57.9
+  ROI disinda ten olarak isaretlenen piksel         : 0 (tasarim geregi 0 olmali)
+
+Neden sadece ROI? Ayni ten kurali butun karede uygulansaydi:
+  arka planda (ahsap masa, kahve) yanlis ten pikseli: kare basina 76396 (ROI ile: 4283)
+  Ahsap ve kahvenin tonlari ten kuralina uyuyor. Hareketli bolgeyle sinirlamak bu yanlislari
+  ortadan kaldiriyor: sabit nesneler ROI'ye hic girmiyor.
+
+Ciktilar: g1_ornek_kareler.png (6 ornek kare: kare, hareket maskesi, ten maskesi, sonuc,
+          tum karede ten karsilastirmasi), g1_sonuc_video.avi (sol: kare, sag: sonuc; depoda MP4 kopyasi), g1_rapor.txt

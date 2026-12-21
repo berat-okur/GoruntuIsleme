@@ -1,0 +1,30 @@
+Hafta 9 Odev - Gorev 2: kirmizi cember iceren trafik isaretleri
+============================================================
+Islenen resim: 2614, kirmizi cember bulunan: 927 (%35.5), resim basina 164.2 ms
+
+Elle etiketlenmis 150 resim (rastgele secildi; 57 tanesinde kirmizi cemberli isaret var):
+  dogru pozitif 49, yanlis pozitif 10, kacirilan 8, dogru negatif 83
+  kesinlik %83.1, duyarlilik %86.0, F1 %84.5, dogruluk %88.0
+
+Sinif ve ulke bazinda kirmizi cember bulunan resimlerin orani (veri seti internetten toplanmis;
+klasor etiketi her zaman resmin icerigiyle ortusmuyor, oranlar bu yuzden yaklasiktir):
+  sinif                       Germany   United_Kingdom   United_States
+  curve_ahead                  17% ( 48)        8% ( 61)        6% ( 51)
+  go_straight                  27% ( 45)       17% ( 52)       18% ( 56)
+  no_entry                     63% ( 59)       77% ( 57)       84% ( 63)
+  no_parking                   76% ( 59)       55% ( 47)       60% ( 55)
+  no_u_turn                    69% ( 36)       76% ( 51)       78% ( 51)
+  pedestrian_crossing           5% ( 63)        6% ( 83)        7% ( 59)
+  road_work                    36% ( 42)       24% ( 66)       48% ( 46)
+  roundabout                   17% ( 46)        8% ( 93)       10% ( 50)
+  school_ahead                  6% ( 54)        4% ( 57)        6% ( 53)
+  slippery_road                16% ( 43)       14% ( 50)       12% ( 50)
+  speed_limit_30               73% ( 70)       61% ( 54)       48% ( 42)
+  speed_limit_50               61% ( 57)       57% ( 51)       51% ( 45)
+  speed_limit_80               59% ( 66)       60% ( 50)       47% ( 53)
+  stop                         52% ( 46)       34% ( 53)       34% ( 44)
+  turn_left                    31% ( 55)       17% ( 64)       24% ( 50)
+  turn_right                   34% ( 50)       19% ( 62)       25% ( 56)
+
+Ciktilar: g2_rapor.txt, g2_ozet.csv (her resim icin sonuc), g2_dogru_tespitler.png, g2_yanlis_alarmlar.png,
+          g2_kacirilanlar.png

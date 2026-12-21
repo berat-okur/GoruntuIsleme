@@ -1,4 +1,3 @@
-cat << 'EOF' > hafta9/gorev_1/README.md
 # Görev 1: Görüntü İşlemede Yaygın Kullanılan Renk Uzayları
 
 ## 1. RGB (Red, Green, Blue)
@@ -33,4 +32,3 @@ cat << 'EOF' > hafta9/gorev_1/README.md
 * **Avantajları:** 3 kanallı görüntülere göre 3 kat daha az bellek kaplar ve işlem hızını ciddi oranda artırır.
 * **Dezavantajları:** Renk bilgisi tamamen kaybolur.
 * **Kullanım Alanları:** Kenar tespiti (Canny, Sobel), morfolojik işlemler, OCR (optik karakter tanıma), yüz/nesne tanıma ön işlemleri.
-EOF
