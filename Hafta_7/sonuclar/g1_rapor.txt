@@ -1,0 +1,17 @@
+Hafta 7 - Gorev 1: sinus sinyali ureten fonksiyon
+============================================================
+N = 256 (2^8), ornekleme = 256 Hz, sure = 1.00 s
+
+  parametreler                       en buyuk en kucuk       x[0]   sifir gecisi
+  faz=0.00, A=10, f=5 Hz               10.000  -10.000      0.000        9 (2f=10)
+  faz=1.57, A=6, f=3 Hz                 6.000   -6.000      6.000        6 (2f=6)
+  faz=3.14, A=3, T=0.1 s (f=10 Hz)      3.000   -3.000      0.000       20 (2f=20)
+
+Vektorun ilk 8 elemani (faz=0, A=10, f=5 Hz): 0.000 1.224 2.430 3.599 4.714 5.758 6.716 7.572
+Vektorun 256 elemaninin tamami g1_vektor.csv dosyasinda.
+
+300 elemanli vektor reddedildi: "sinusDoldur: vektor boyutu 2'nin kuvveti olmali (verilen: 300)"
+
+Kontrol: her sinyalin en buyuk degeri genligine esit, x[0] = A*sin(faz) (faz=pi/2 icin A),
+1 saniyede 2f sifir gecisi var (faz=0'da baslangic sifiri sayilmadigi icin bir eksik olabilir).
+Ciktilar: g1_sinus.png, g1_vektor_ve_dalga.png, g1_vektor.csv

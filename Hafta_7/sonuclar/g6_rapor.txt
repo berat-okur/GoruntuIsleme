@@ -1,0 +1,49 @@
+Hafta 7 - Gorev 6: esik tabanli frekans filtresi
+============================================================
+Esik = oran * max|X_k|. Her durumda: kalan harmonik sayisi ve yeniden uretilen sinyalin
+gurultusuz orijinale gore MSE'si / SNR'si. 'filtresiz' satiri gurultulu sinyalin kendisi.
+
+s1 (50 Hz, A = 12)
+  oran               esik    kalan        MSE   SNR (dB)
+  filtresiz             -      256      1.728       16.2
+  0.005               7.6      218      1.711       16.2
+  0.010              15.3      147      1.555       16.7
+  0.020              30.5       36      0.763       19.7
+  0.050              76.3        2      0.051       31.5
+  0.200             305.2        2      0.051       31.5
+  0.400             610.4        2      0.051       31.5
+  0.600             915.7        2      0.051       31.5
+
+s2 (30 Hz, A = 5)
+  oran               esik    kalan        MSE   SNR (dB)
+  filtresiz             -      256      0.345       15.6
+  0.005               3.2      232      0.344       15.6
+  0.010               6.4      168      0.318       15.9
+  0.020              12.8       42      0.143       19.4
+  0.050              32.1        2      0.003       36.1
+  0.200             128.4        2      0.003       36.1
+  0.400             256.8        2      0.003       36.1
+  0.600             385.1        2      0.003       36.1
+
+s1 + s2
+  oran               esik    kalan        MSE   SNR (dB)
+  filtresiz             -      256      2.088       16.1
+  0.005               7.6      232      2.078       16.1
+  0.010              15.2      169      1.959       16.3
+  0.020              30.4       50      1.095       18.9
+  0.050              76.1        4      0.060       31.5
+  0.200             304.5        4      0.060       31.5
+  0.400             608.9        4      0.060       31.5
+  0.600             913.4        2     12.529        8.3
+
+Yorum:
+- Gurultu butun frekanslara kucuk genliklerle dagildigi, sinyal ise 1-2 buyuk harmonikte
+  toplandigi icin esik filtresi gurultunun buyuk kismini siler. Esik 0.05-0.4 * max arasinda
+  tek sinyalde sadece 2 harmonik (f ve N-f), toplamda 4 harmonik kalir; SNR 15-16 dB'den
+  31-36 dB'ye cikar. Kalan hata, sinyalin kendi frekansindaki gurultu payidir (silinemez).
+- Esik cok kucuk secilirse (0.005-0.02 * max) gurultu harmoniklerinin bir kismi esigi gecer,
+  kalan harmonik sayisi artar ve iyilesme azalir. En buyuk gurultu harmonigi max'in ~%4'u.
+- s1 + s2'de esik cok buyuk secilirse (0.6 * max) kucuk genlikli 30 Hz bileseni de silinir
+  (genlik orani 5 / 12 = 0.42 < 0.6) ve MSE 0.06'dan 12.5'e cikar. Esik, korunacak en kucuk
+  bilesenin genliginin altinda, gurultu tabaninin ustunde secilmelidir.
+Cikti: g6_filtre.png

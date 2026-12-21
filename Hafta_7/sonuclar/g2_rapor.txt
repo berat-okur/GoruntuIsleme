@@ -1,0 +1,18 @@
+Hafta 7 - Gorev 2: gurultu ekleyen fonksiyon
+============================================================
+Girdi: 10 * sin(2*pi*5*t), N = 256, genlik = 10
+
+  oran     en buyuk |gurultu|      gurultu std     SNR (dB)
+  0.0                   0.000            0.000          inf
+  0.1                   0.999            0.545         22.3
+  0.3                   2.996            1.634         12.7
+  0.6                   5.992            3.268          6.7
+  1.0                   9.986            5.446          2.3
+
+Gurultu duzgun dagilimli oldugu icin en buyuk |gurultu| <= oran * genlik ve
+standart sapma ~ oran * genlik / sqrt(3) (oran 0.3 icin 3 / 1.73 = 1.73).
+Oran iki katina cikinca SNR yaklasik 6 dB duser (gurultu gucu 4 kat).
+
+oran -0.2 reddedildi: "gurultu orani [0, 1] araliginda olmali (verilen: -0.2)"
+oran 1.5 reddedildi: "gurultu orani [0, 1] araliginda olmali (verilen: 1.5)"
+Cikti: g2_gurultu.png

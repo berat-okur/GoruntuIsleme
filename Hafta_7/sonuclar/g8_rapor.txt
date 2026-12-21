@@ -1,0 +1,35 @@
+Hafta 7 - Gorev 8: Gauss ve tuz-biber gurultusu, harmonik matrisleri
+============================================================
+
+kare resmi:
+                       PSNR(dB)    F(0,0)/MN   yuksek frek.     ortalama |F| log spektrum farki
+  orijinal                    -        15.94           2.6%           1703.9            0.000
+  Gauss sigma = 10         31.1        19.43           3.4%           2678.2            3.614
+  Gauss sigma = 30         21.6        26.43          10.8%           5055.5            4.551
+  tuz-biber %2             19.7        18.34          17.0%           7003.7            4.915
+  tuz-biber %10            12.9        27.28          49.8%          13592.8            5.641
+
+kahve resmi:
+                       PSNR(dB)    F(0,0)/MN   yuksek frek.     ortalama |F| log spektrum farki
+  orijinal                    -        96.30           4.1%           3722.4            0.000
+  Gauss sigma = 10         28.3        96.37           6.4%           4792.9            0.768
+  Gauss sigma = 30         19.1        97.21          21.0%           8204.5            1.430
+  tuz-biber %2             21.8        97.02          13.6%           6714.2            1.207
+  tuz-biber %10            14.9        99.61          40.7%          11717.8            1.813
+
+Sutunlar: F(0,0)/MN = ortalama parlaklik; yuksek frek. = merkeze uzakligi 32'den buyuk
+frekanslarin enerji payi (DC haric); log spektrum farki = ortalama |log(1+|F|) - log(1+|F0|)|.
+
+Yorum:
+- Iki gurultu de spektrumun her yerine (ozellikle yuksek frekanslara) duz bir enerji ekler:
+  orijinal spektrumda karanlik olan bolgeler gurultulu resimlerde grilesir. Yuksek frekans
+  enerjisi payi gurultu kuvvetiyle artar.
+- Gauss gurultusunun ortalamasi 0 oldugu icin fotografta DC (ortalama parlaklik) neredeyse
+  degismez (96.30 -> 96.37 / 97.21). Karede ise zeminin cogu 0 (siyah): negatif gurultu 0'da
+  kirpildigi icin ortalama yukselir (15.94 -> 26.43). Tuz-biber pikselleri 0 veya 255 yapar;
+  koyu resimde ortalamayi en cok o yukseltir (%10'da 27.28).
+- Tuz-biber, ayni PSNR'deki Gauss gurultusune gore yuksek frekanslara daha cok enerji ekler:
+  tek piksellik sicramalar spektrumun her yerine esit dagilir.
+- Dusuk frekanslar (merkez) iki gurultuden de az etkilenir; resmin yapisi orada. Bu yuzden
+  alcak geciren filtre gurultuyu azaltabilir (Gorev 9 ve 10).
+Ciktilar: g8_kare_spektrum.png, g8_kahve_spektrum.png (her satir: resim, spektrum, fark)

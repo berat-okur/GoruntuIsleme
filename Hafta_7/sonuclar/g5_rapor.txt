@@ -1,0 +1,19 @@
+Hafta 7 - Gorev 5: iki gurultulu sinyalin DFT analizi ve toplami
+============================================================
+N = 256, ornekleme = 256 Hz, Nyquist = 128 Hz, cozunurluk = 1 Hz
+s1 = gurultuEkle(12 sin(2 pi 50 t), 0.2), s2 = gurultuEkle(5 sin(2 pi 30 t), 0.2), toplam = s1 + s2
+
+  s1       en buyuk harmonikler (Hz: genlik):  50: 11.92  103: 0.36  90: 0.34
+  s2       en buyuk harmonikler (Hz: genlik):  30: 5.01  46: 0.15  100: 0.14
+  toplam   en buyuk harmonikler (Hz: genlik):  50: 11.89  30: 5.10  95: 0.38
+
+Dogrusallik: max |DFT(s1 + s2) - (DFT(s1) + DFT(s2))| = 9.10e-13
+
+Yorum:
+- s1'in spektrumunda tek tepe 50 Hz'te (~12), s2'ninkinde 30 Hz'te (~5). Gurultu iki spektrumda da
+  butun frekanslara yayilmis kucuk degerler olarak gorunuyor.
+- Zaman uzayinda toplam sinyalden iki sinusu ayirt etmek zor; frekans uzayinda ise 30 ve 50 Hz'te
+  iki ayri tepe olarak, kendi genlikleriyle aciklca gorunuyorlar.
+- DFT dogrusal oldugu icin toplamin DFT'si, DFT'lerin toplamina esit (fark hesaplama hassasiyetinde).
+  Toplamin gurultu tabani iki gurultunun toplamidir.
+Ciktilar: g5_sinyaller.png, g5_harmonikler.png

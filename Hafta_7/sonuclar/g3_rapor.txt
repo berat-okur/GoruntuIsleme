@@ -1,0 +1,35 @@
+Hafta 7 - Gorev 3: Gauss ve medyan filtreleri
+============================================================
+
+a) gurultuEkle(v, 0.3): duzgun dagilimli surekli gurultu
+                                            MSE   SNR (dB)
+  filtresiz                               2.670       12.7
+  Gauss k=5, sigma=1                      0.745       18.3
+  Gauss k=9, sigma=2                      0.444       20.5
+  medyan k=5                              1.065       16.7
+  medyan k=9                              0.860       17.6
+  sirasiyla Gauss(5,1) -> medyan 5        0.650       18.9
+  sirasiyla medyan 5 -> Gauss(5,1)        0.724       18.4
+
+b) durtu gurultusu: orneklerin %6'si +-20'ye sicriyor
+                                            MSE   SNR (dB)
+  filtresiz                              25.367        2.9
+  Gauss k=5, sigma=1                      7.676        8.1
+  Gauss k=9, sigma=2                      4.289       10.7
+  medyan k=5                              1.898       14.2
+  medyan k=9                              1.995       14.0
+  sirasiyla Gauss(5,1) -> medyan 5        4.219       10.7
+  sirasiyla medyan 5 -> Gauss(5,1)        1.072       16.7
+
+Yorum:
+- Surekli (duzgun dagilimli) gurultude Gauss filtresi daha iyi: her ornegi komsularinin
+  agirlikli ortalamasiyla degistirir, rastgele sapmalar birbirini goturur. Medyan da
+  gurultuyu azaltir ama ortalama kadar etkili degildir.
+- Durtu gurultusunde medyan cok daha iyi: pencerede sicrayan ornek siralamada uca duser,
+  ortadaki deger temiz kalir. Gauss ise sicramayi komsularina yayar (tepecikler kalir).
+- Sirasiyla uygulama (Gauss -> medyan): surekli gurultude ayni pencereli Gauss'tan (0.745) biraz iyi (0.650),
+  durtu gurultusunde once medyan uygulanmali: medyan -> Gauss en iyi sonuc (1.072); Gauss once
+  uygulanirsa sicramayi komsularina yayar ve medyan onu artik aykiri deger olarak goremez (4.219).
+- Pencere buyudukce gurultu daha cok bastirilir ama sinusun tepeleri de basiklasir;
+  5 Hz'lik sinyalde bir periyot 51 ornek, k = 9 hala sinyali bozmuyor.
+Cikti: g3_filtreler.png

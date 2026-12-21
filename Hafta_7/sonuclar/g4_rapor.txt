@@ -1,0 +1,29 @@
+Hafta 7 - Gorev 4: DFT ile harmonik vektoru
+============================================================
+Dogrulama (gurultulu vektor):
+  dft1D (tanim, O(N^2))  ile fft1D (radix-2): en buyuk fark 5.66e-13   (0.98 ms'ye karsi 0.012 ms)
+  dft1D ile cv::dft                         : en buyuk fark 4.56e-12
+  idft1D(dft1D(x)) ile x                    : en buyuk fark 1.78e-14 (geri donus kayipsiz)
+
+Harmonik vektoru: 256 kompleks sayi. Gercek sinyalde X[N-k] = X[k]* (simetrik), bu yuzden
+k = 0..N/2 yeterli. Tek tarafli genlik A_k = 2|X_k| / N, frekans = k * fs / N = k Hz.
+
+Gurultusuz: 10 sin(2 pi 5 t)
+  |X[5]| = 1280.00 (beklenen A*N/2 = 1280), |X[251]| = 1280.00 (simetrik esi), X[0] = 0.000
+  en buyuk 4 harmonik (Hz: genlik):  5: 10.000  89: 0.000  6: 0.000  99: 0.000
+  5 Hz disindaki harmoniklerin ortalama genligi (gurultu tabani): 0.0000
+
+Gurultulu: gurultuEkle(v, 0.3)
+  |X[5]| = 1269.44 (beklenen A*N/2 = 1280), |X[251]| = 1269.44 (simetrik esi), X[0] = -15.868
+  en buyuk 4 harmonik (Hz: genlik):  5: 9.918  93: 0.490  55: 0.486  84: 0.447
+  5 Hz disindaki harmoniklerin ortalama genligi (gurultu tabani): 0.1741
+
+Yorum:
+- Gurultusuz sinyalde enerjinin tamami k = 5 (ve simetrik esi k = 251) harmoniginde: genlik tam 10,
+  diger harmonikler hesaplama hassasiyeti duzeyinde (~1e-14). Tek frekansli sinus tek cizgi verir.
+- Gurultulu sinyalde 5 Hz tepesi hala yaklasik 10 (gurultu sinyalin frekansini ve genligini
+  degistirmiyor), ama gurultu butun frekanslara yayiliyor: diger harmonikler sifir degil,
+  rastgele kucuk degerler (gurultu tabani). Duzgun dagilimli gurultunun spektrumu duzdur.
+- Tepe ile taban arasindaki fark buyuk oldugu icin, Gorev 6'daki gibi esikle kucuk harmonikleri
+  silerek sinyali gurultuden temizlemek mumkun.
+Ciktilar: g4_harmonikler.png, g4_harmonik_vektorleri.csv

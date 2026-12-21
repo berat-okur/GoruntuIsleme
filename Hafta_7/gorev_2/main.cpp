@@ -1,54 +1,65 @@
-#include <iostream>
-#include <vector>
-#include <cmath>
-#include <random>
-#include <algorithm>
-#include <opencv2/opencv.hpp>
+// Hafta 7 - Görev 2: Gürültü ekleyen fonksiyon
+//
+// gurultuEkle(v, oran): girdi vektöründeki her elemana
+//   u * oran * genlik(v),   u ~ Duzgun[-1, 1]
+// eklenir. genlik(v) vektörün en büyük mutlak değeridir; böylece gürültü sinyalin
+// genliğiyle orantılıdır. oran [0, 1] dışındaysa fonksiyon hata fırlatır.
+// Rastgele sayı üreteci sabit tohumludur: sonuç her çalıştırmada aynıdır.
+//
+// Çalıştırma (Hafta_7 klasöründen): ./gorev_2/gorev_2 [cikti_klasoru]
+// Çıktılar: sonuclar/g2_gurultu.png, sonuclar/g2_rapor.txt
 
-#ifndef M_PI
-#define M_PI 3.14159265358979323846
-#endif
+#include "../ortak/fft_ortak.hpp"
 
-void addNoise(std::vector<double>& signal, double noiseRatio) {
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_real_distribution<> dis(-1.0, 1.0);
+using namespace fo;
 
-    for (double& val : signal) {
-        double noise = dis(gen) * noiseRatio * std::abs(val != 0 ? val : 1.0);
-        val += noise;
+int main(int argc, char** argv) {
+    const std::string cikti = argVeya(argc, argv, 1, "sonuclar");
+    klasorHazirla(cikti);
+    Rapor r;
+    r.satir("Hafta 7 - Gorev 2: gurultu ekleyen fonksiyon");
+    r.satir("============================================================");
+
+    const size_t N = 256;
+    const double fs = 256.0;
+    Sinyal temiz(N);
+    sinusDoldur(temiz, 0.0, 10.0, 5.0, fs);   // Görev 1'in fonksiyonu
+    r.satir("Girdi: 10 * sin(2*pi*5*t), N = 256, genlik = 10");
+    r.satir("");
+    r.satir(fmt("  %-8s %18s %16s %12s", "oran", "en buyuk |gurultu|", "gurultu std", "SNR (dB)"));
+
+    std::vector<cv::Mat> grafikler;
+    for (double oran : {0.0, 0.1, 0.3, 0.6, 1.0}) {
+        Sinyal g = gurultuEkle(temiz, oran);
+        double mx = 0, s2 = 0;
+        for (size_t i = 0; i < N; ++i) {
+            double e = g[i] - temiz[i];
+            mx = std::max(mx, std::abs(e));
+            s2 += e * e;
+        }
+        r.satir(fmt("  %-8.1f %18.3f %16.3f %12.1f", oran, mx, std::sqrt(s2 / N), snrDb(temiz, g)));
+        if (oran == 0.1 || oran == 0.3 || oran == 0.6)
+            grafikler.push_back(cizgiGrafik({{temiz, {170, 170, 170}, "temiz", 2}, {g, {0, 0, 210}, fmt("gurultulu, oran = %.1f", oran), 1}},
+                                            fmt("Gorev 2 - gurultuEkle(v, %.1f)", oran), "zaman (s)", "genlik", 0, 1 / fs,
+                                            {900, 260}));
     }
-}
+    cv::imwrite(cikti + "/g2_gurultu.png", altAlta(grafikler));
 
-void plotSignal(const std::string& windowName, const std::vector<double>& signal) {
-    int width = 800, height = 400;
-    cv::Mat canvas(height, width, CV_8UC3, cv::Scalar(255, 255, 255));
-    double minVal = *std::min_element(signal.begin(), signal.end());
-    double maxVal = *std::max_element(signal.begin(), signal.end());
-    size_t N = signal.size();
+    r.satir("");
+    r.satir("Gurultu duzgun dagilimli oldugu icin en buyuk |gurultu| <= oran * genlik ve");
+    r.satir("standart sapma ~ oran * genlik / sqrt(3) (oran 0.3 icin 3 / 1.73 = 1.73).");
+    r.satir("Oran iki katina cikinca SNR yaklasik 6 dB duser (gurultu gucu 4 kat).");
 
-    for (size_t i = 0; i < N - 1; ++i) {
-        int x1 = static_cast<int>((static_cast<double>(i) / N) * width);
-        int y1 = static_cast<int>(height - ((signal[i] - minVal) / (maxVal - minVal + 1e-6)) * (height - 60) - 30);
-        int x2 = static_cast<int>((static_cast<double>(i + 1) / N) * width);
-        int y2 = static_cast<int>(height - ((signal[i + 1] - minVal) / (maxVal - minVal + 1e-6)) * (height - 60) - 30);
-        cv::line(canvas, cv::Point(x1, y1), cv::Point(x2, y2), cv::Scalar(0, 0, 255), 1);
+    r.satir("");
+    for (double yanlis : {-0.2, 1.5}) {
+        try {
+            gurultuEkle(temiz, yanlis);
+            r.satir(fmt("HATA: oran %.1f kabul edildi", yanlis));
+        } catch (const std::invalid_argument& e) {
+            r.satir(fmt("oran %.1f reddedildi: \"%s\"", yanlis, e.what()));
+        }
     }
-    cv::imshow(windowName, canvas);
-    cv::waitKey(0);
-}
-
-int main() {
-    size_t N = 256;
-    std::vector<double> signal(N);
-    for (size_t i = 0; i < N; ++i) {
-        signal[i] = 10.0 * std::sin(2.0 * M_PI * 5.0 * (static_cast<double>(i) / 256.0));
-    }
-
-    double noiseRatio = 0.35; // [0, 1] arasi gurultu orani
-    addNoise(signal, noiseRatio);
-
-    std::cout << "[Gorev 2] Gurultulu sinyal gorsellestiriliyor..." << std::endl;
-    plotSignal("Gorev 2 - Gurultulu Sinyal", signal);
+    r.satir("Cikti: g2_gurultu.png");
+    r.kaydet(cikti + "/g2_rapor.txt");
     return 0;
 }

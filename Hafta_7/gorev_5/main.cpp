@@ -1,63 +1,73 @@
-#include <iostream>
-#include <vector>
-#include <cmath>
-#include <complex>
-#include <algorithm>
-#include <opencv2/opencv.hpp>
+// Hafta 7 - Görev 5: İki gürültülü sinyalin DFT analizi ve toplamı
+//
+//   s1: frekans 50 Hz, genlik 12, gürültülü
+//   s2: frekans 30 Hz, genlik 5,  gürültülü
+// Önce s1 ve s2'nin DFT'leri ayrı ayrı hesaplanır, sonra toplam sinyal s1 + s2'nin
+// DFT'si. Toplam sinyal ve harmonik vektörleri görselleştirilir. DFT doğrusal olduğu
+// için DFT(s1 + s2) = DFT(s1) + DFT(s2) olmalıdır; bu da sayısal olarak kontrol edilir.
+//
+// Çalıştırma (Hafta_7 klasöründen): ./gorev_5/gorev_5 [cikti_klasoru]
+// Çıktılar: sonuclar/g5_sinyaller.png, sonuclar/g5_harmonikler.png, sonuclar/g5_rapor.txt
 
-#ifndef M_PI
-#define M_PI 3.14159265358979323846
-#endif
+#include "../ortak/fft_ortak.hpp"
 
-std::vector<std::complex<double>> computeDFT1D(const std::vector<double>& signal) {
-    size_t N = signal.size();
-    std::vector<std::complex<double>> harmonics(N);
-    for (size_t k = 0; k < N; ++k) {
-        std::complex<double> sum(0.0, 0.0);
-        for (size_t n = 0; n < N; ++n) {
-            double angle = -2.0 * M_PI * k * n / N;
-            sum += std::complex<double>(signal[n] * std::cos(angle), signal[n] * std::sin(angle));
-        }
-        harmonics[k] = sum;
-    }
-    return harmonics;
-}
+using namespace fo;
 
-void plotSpectrum(const std::string& title, const std::vector<std::complex<double>>& harmonics) {
-    int width = 800, height = 300;
-    cv::Mat canvas(height, width, CV_8UC3, cv::Scalar(255, 255, 255));
-    size_t N = harmonics.size() / 2; // Simetrik olduğu için yarısı gösterilir
+int main(int argc, char** argv) {
+    const std::string cikti = argVeya(argc, argv, 1, "sonuclar");
+    klasorHazirla(cikti);
+    Rapor r;
+    r.satir("Hafta 7 - Gorev 5: iki gurultulu sinyalin DFT analizi ve toplami");
+    r.satir("============================================================");
 
-    std::vector<double> mags(N);
-    for (size_t i = 0; i < N; ++i) mags[i] = std::abs(harmonics[i]);
-    double maxVal = *std::max_element(mags.begin(), mags.end());
+    const size_t N = 256;
+    const double fs = 256.0;   // 50 Hz < fs/2 = 128 Hz (Nyquist), cozunurluk 1 Hz
+    Sinyal t1(N), t2(N);
+    sinusDoldur(t1, 0.0, 12.0, 50.0, fs);
+    sinusDoldur(t2, 0.0, 5.0, 30.0, fs);
+    Sinyal s1 = gurultuEkle(t1, 0.2, 21), s2 = gurultuEkle(t2, 0.2, 22);   // farklı tohum: bağımsız gürültü
+    Sinyal top(N);
+    for (size_t i = 0; i < N; ++i) top[i] = s1[i] + s2[i];
+    r.satir(fmt("N = %zu, ornekleme = %.0f Hz, Nyquist = %.0f Hz, cozunurluk = %.0f Hz", N, fs, fs / 2, fs / N));
+    r.satir("s1 = gurultuEkle(12 sin(2 pi 50 t), 0.2), s2 = gurultuEkle(5 sin(2 pi 30 t), 0.2), toplam = s1 + s2");
 
-    for (size_t i = 0; i < N; ++i) {
-        int x = static_cast<int>((static_cast<double>(i) / N) * width);
-        int y = static_cast<int>(height - (mags[i] / (maxVal + 1e-6)) * (height - 40) - 20);
-        cv::line(canvas, cv::Point(x, height - 20), cv::Point(x, y), cv::Scalar(255, 0, 0), 2);
-    }
-    cv::imshow(title, canvas);
-}
+    Harmonik X1 = dft1D(s1), X2 = dft1D(s2), Xt = dft1D(top);
 
-int main() {
-    size_t N = 256;
-    double sampleRate = 256.0;
-    std::vector<double> sig1(N), sig2(N), combined(N);
+    r.satir("");
+    auto yaz = [&](const std::string& ad, const Harmonik& X) {
+        auto t = enBuyukTepeler(X, fs, 3);
+        std::string s = fmt("  %-8s en buyuk harmonikler (Hz: genlik):", ad.c_str());
+        for (const auto& e : t) s += fmt("  %.0f: %.2f", e.frekansHz, e.genlik);
+        r.satir(s);
+    };
+    yaz("s1", X1);
+    yaz("s2", X2);
+    yaz("toplam", Xt);
 
-    for (size_t i = 0; i < N; ++i) {
-        double t = static_cast<double>(i) / sampleRate;
-        double noise1 = ((rand() % 100) / 100.0 - 0.5) * 3.0;
-        double noise2 = ((rand() % 100) / 100.0 - 0.5) * 2.0;
+    Harmonik X12(N);
+    for (size_t k = 0; k < N; ++k) X12[k] = X1[k] + X2[k];
+    r.satir("");
+    r.satir(fmt("Dogrusallik: max |DFT(s1 + s2) - (DFT(s1) + DFT(s2))| = %.2e", enBuyukFark(Xt, X12)));
 
-        sig1[i] = 12.0 * std::sin(2.0 * M_PI * 50.0 * t) + noise1;
-        sig2[i] = 5.0 * std::sin(2.0 * M_PI * 30.0 * t) + noise2;
-        combined[i] = sig1[i] + sig2[i];
-    }
+    const double dt = 1 / fs;
+    cv::imwrite(cikti + "/g5_sinyaller.png",
+                altAlta({cizgiGrafik({{s1, {200, 80, 0}, "s1: 50 Hz, A = 12, gurultulu", 1}}, "s1", "zaman (s)", "genlik", 0, dt, {900, 220}),
+                         cizgiGrafik({{s2, {0, 140, 0}, "s2: 30 Hz, A = 5, gurultulu", 1}}, "s2", "zaman (s)", "genlik", 0, dt, {900, 220}),
+                         cizgiGrafik({{top, {0, 0, 200}, "s1 + s2", 1}}, "Toplam sinyal", "zaman (s)", "genlik", 0, dt, {900, 220})}));
+    cv::imwrite(cikti + "/g5_harmonikler.png",
+                altAlta({cizgiGrafik({{genlikSpektrumu(X1), {200, 80, 0}, "s1", 2}}, "DFT(s1): tek tarafli genlik", "frekans (Hz)", "genlik", 0, fs / N, {900, 220}, true),
+                         cizgiGrafik({{genlikSpektrumu(X2), {0, 140, 0}, "s2", 2}}, "DFT(s2)", "frekans (Hz)", "genlik", 0, fs / N, {900, 220}, true),
+                         cizgiGrafik({{genlikSpektrumu(Xt), {0, 0, 200}, "s1 + s2", 2}}, "DFT(s1 + s2): toplam sinyalin harmonik vektoru", "frekans (Hz)", "genlik", 0, fs / N, {900, 220}, true)}));
 
-    auto harmonicsCombined = computeDFT1D(combined);
-    plotSpectrum("Gorev 5 - Birlesik Sinyal DFT Harmonik Spektrumu", harmonicsCombined);
-
-    cv::waitKey(0);
+    r.satir("");
+    r.satir("Yorum:");
+    r.satir("- s1'in spektrumunda tek tepe 50 Hz'te (~12), s2'ninkinde 30 Hz'te (~5). Gurultu iki spektrumda da");
+    r.satir("  butun frekanslara yayilmis kucuk degerler olarak gorunuyor.");
+    r.satir("- Zaman uzayinda toplam sinyalden iki sinusu ayirt etmek zor; frekans uzayinda ise 30 ve 50 Hz'te");
+    r.satir("  iki ayri tepe olarak, kendi genlikleriyle aciklca gorunuyorlar.");
+    r.satir("- DFT dogrusal oldugu icin toplamin DFT'si, DFT'lerin toplamina esit (fark hesaplama hassasiyetinde).");
+    r.satir("  Toplamin gurultu tabani iki gurultunun toplamidir.");
+    r.satir("Ciktilar: g5_sinyaller.png, g5_harmonikler.png");
+    r.kaydet(cikti + "/g5_rapor.txt");
     return 0;
 }

@@ -1,0 +1,28 @@
+Hafta 7 - Gorev 7: 2 boyutlu DFT fonksiyonu
+============================================================
+
+kare (sentetik): 256 x 256
+  harmonik matrisi: 256 x 256, tur CV_64FC2 (gercek, sanal)
+  F(0,0) = 1044480 = piksel toplami (1044480), ortalama parlaklik = F(0,0) / MN = 15.94
+  cv::dft ile en buyuk fark: 6.29e-09 (en buyuk |F| = 1.04e+06, bagil 6.0e-15)
+  ters 2B DFT ile resim arasindaki en buyuk fark: 1.14e-13
+  sure: dft2D 12.6 ms, cv::dft 1.3 ms
+  yuksek frekans enerjisi payi (merkeze uzaklik > 32): %2.6
+
+kahve (fotograf): 256 x 256
+  harmonik matrisi: 256 x 256, tur CV_64FC2 (gercek, sanal)
+  F(0,0) = 6311104 = piksel toplami (6311104), ortalama parlaklik = F(0,0) / MN = 96.30
+  cv::dft ile en buyuk fark: 8.15e-09 (en buyuk |F| = 6.31e+06, bagil 1.3e-15)
+  ters 2B DFT ile resim arasindaki en buyuk fark: 8.53e-14
+  sure: dft2D 4.9 ms, cv::dft 0.5 ms
+  yuksek frekans enerjisi payi (merkeze uzaklik > 32): %4.1
+
+Yorum:
+- Spektrumun merkezi (DC) resmin ortalama parlakligidir; merkezden uzaklastikca frekans artar.
+- Kare: keskin yatay ve dikey kenarlari oldugu icin spektrumda yatay ve dikey eksenler uzerinde
+  sinc (sin x / x) seklinde azalan cizgiler var. Kare 64 piksel genisliginde, sinc'in sifirlari
+  256 / 64 = 4 frekans aralikla tekrarlaniyor.
+- Fotograf: enerji merkezde (dusuk frekanslarda) toplaniyor, yuksek frekanslara dogru hizla azaliyor;
+  dogal resimlerin cogu yavas degisen bolgelerden olusur. Fincan ve tabaginin kenarlari
+  spektrumda merkezden gecen egik cizgiler olarak goruluyor (kenara dik yonde).
+Cikti: g7_spektrum.png

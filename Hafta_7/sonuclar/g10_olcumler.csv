@@ -1,0 +1,31 @@
+tip,girdi,filtre,mse_orijinale,kenar_gucu,ortalama_parlaklik
+ideal,orijinal,yok,0,55.827,96.2998
+ideal,orijinal,AG,169.641,50.598,96.2998
+ideal,orijinal,YG,12907.7,50.5795,-7.23597e-16
+ideal,orijinal,BG,12951.3,49.1292,1.84369e-16
+ideal,orijinal,BD,126.031,56.6919,96.2998
+ideal,Gauss s=25,yok,567.362,126.928,96.9327
+ideal,Gauss s=25,AG,198.233,53.8955,96.9327
+ideal,Gauss s=25,YG,13446.4,118.707,-4.6187e-17
+ideal,Gauss s=25,BG,13060.6,87.1799,-2.48933e-16
+ideal,Gauss s=25,BD,584.12,101.472,96.9327
+ideal,tuz-biber %5,yok,1049.52,120.441,97.8074
+ideal,tuz-biber %5,AG,225.183,55.8189,97.8074
+ideal,tuz-biber %5,YG,13901.6,118.407,6.15989e-16
+ideal,tuz-biber %5,BG,13152.7,101.964,2.03396e-16
+ideal,tuz-biber %5,BD,974.088,116.034,97.8074
+gauss,orijinal,yok,0,55.827,96.2998
+gauss,orijinal,AG,111.468,40.4802,96.2998
+gauss,orijinal,YG,12767.3,33.5594,6.68519e-16
+gauss,orijinal,BG,12831.7,21.6792,-2.89916e-16
+gauss,orijinal,BD,42.9862,44.1706,96.2998
+gauss,Gauss s=25,yok,567.362,126.928,96.9327
+gauss,Gauss s=25,AG,145.031,48.5005,96.9327
+gauss,Gauss s=25,YG,13261.1,103.188,-7.14489e-17
+gauss,Gauss s=25,BG,12907.2,56.2857,-9.75782e-17
+gauss,Gauss s=25,BD,323.58,78.1163,96.9327
+gauss,tuz-biber %5,yok,1049.52,120.441,97.8074
+gauss,tuz-biber %5,AG,176.76,51.9933,97.8074
+gauss,tuz-biber %5,YG,13679.7,100.914,-1.41315e-15
+gauss,tuz-biber %5,BG,12974.3,56.5083,6.69657e-16
+gauss,tuz-biber %5,BD,564.993,78.8683,97.8074

@@ -1,0 +1,59 @@
+Hafta 7 - Gorev 10: alcak, yuksek, bant geciren ve bant durduran filtreler
+============================================================
+Kesim: D0 = 30, bant D0..D1 = 30..70 (256 x 256 spektrumda, en buyuk D = 181)
+Yuksek ve bant geciren filtre DC'yi (ortalama parlakligi) sildigi icin sonuc ortalamasi ~0 olur;
+gostermek icin bu ikisinin ciktisina +128 eklenir (olcumler eklemeden once yapilir).
+
+--- Ideal (keskin kesim) filtreler ---
+  girdi          filtre    MSE(orijinal)   kenar gucu     ortalama
+  orijinal       yok                 0.0         55.8         96.3
+                 AG                169.6         50.6         96.3
+                 YG              12907.7         50.6         -0.0
+                 BG              12951.3         49.1          0.0
+                 BD                126.0         56.7         96.3
+  Gauss s=25     yok               567.4        126.9         96.9
+                 AG                198.2         53.9         96.9
+                 YG              13446.4        118.7         -0.0
+                 BG              13060.6         87.2         -0.0
+                 BD                584.1        101.5         96.9
+  tuz-biber %5   yok              1049.5        120.4         97.8
+                 AG                225.2         55.8         97.8
+                 YG              13901.6        118.4          0.0
+                 BG              13152.7        102.0          0.0
+                 BD                974.1        116.0         97.8
+
+--- Gauss (yumusak kesim) filtreler ---
+  girdi          filtre    MSE(orijinal)   kenar gucu     ortalama
+  orijinal       yok                 0.0         55.8         96.3
+                 AG                111.5         40.5         96.3
+                 YG              12767.3         33.6          0.0
+                 BG              12831.7         21.7         -0.0
+                 BD                 43.0         44.2         96.3
+  Gauss s=25     yok               567.4        126.9         96.9
+                 AG                145.0         48.5         96.9
+                 YG              13261.1        103.2         -0.0
+                 BG              12907.2         56.3         -0.0
+                 BD                323.6         78.1         96.9
+  tuz-biber %5   yok              1049.5        120.4         97.8
+                 AG                176.8         52.0         97.8
+                 YG              13679.7        100.9         -0.0
+                 BG              12974.3         56.5          0.0
+                 BD                565.0         78.9         97.8
+
+Yorum (olcumler yukaridaki tablolardan):
+- Gurultu: alcak geciren (AG) filtre gurultulu resimde MSE'yi en cok dusuren filtre (Gauss
+  gurultusunde 567 -> 198 ideal / 145 Gauss; tuz-biberde 1050 -> 225 / 177). Gurultu enerjisi
+  yuksek frekanslarda. Bant durduran (BD) 30..70 bandini siler ama D > 70'teki gurultuyu
+  gecirdigi icin az etkili: ideal BD'de MSE neredeyse ayni, Gauss BD'de biraz dusuyor.
+  Yuksek ve bant geciren filtreler resmin yapisini (dusuk frekanslar) attigi icin MSE cok buyuk;
+  gurultuyu temizlemezler, ciktilari gurultu ve kenar deseni agirlikli.
+- Kenar gecisleri: AG kenarlari yumusatir, kenar gucunu azaltir (resim bulaniklasir). YG sadece
+  kenarlari ve ince ayrintilari birakir; gurultulu resimde YG'nin kenar gucu gurultuden sisiyor.
+  BG orta frekanslari (orta boy yapilar, kalin kenarlar) birakir; BD bu bandi silip yumusak
+  gecisleri ve ince ayrintilari tutar.
+- Genel parlaklik: DC (ortalama) AG ve BD'de korunur, ortalama degismez. YG ve BG DC'yi sildigi
+  icin ortalama 0'a iner: resim tamamen kararir, sadece degisimler kalir.
+- Ideal ve Gauss: ideal filtre keskin kesimi yuzunden kenarlarin cevresinde halkalanma (ringing)
+  yapar; Gauss filtre yumusak kesimli oldugu icin halkalanma yoktur. Ayni D0'da Gauss AG daha
+  az ayrinti tutar (kesimi daha erken baslar).
+Ciktilar: g10_filtreler_ideal.png, g10_filtreler_gauss.png, g10_maskeler.png, g10_olcumler.csv

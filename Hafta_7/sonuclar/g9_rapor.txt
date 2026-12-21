@@ -1,0 +1,64 @@
+Hafta 7 - Gorev 9: ters DFT ile orijinale donme ve benzerlik olcutleri
+============================================================
+
+Gurultu: Gauss sigma = 25 (kahve, 256 x 256)
+  yontem                                 ZMNCC       MSE     PSNR     MAE    SSIM
+  gurultulu resim (islem yok)           0.9299     567.4    20.59   18.93  0.3166
+  a) filtresiz ters DFT                 0.9299     567.4    20.59   18.93  0.3166
+  b) Gauss alcak geciren D0 = 20        0.9736     213.0    24.85    9.03  0.7494
+  b) Gauss alcak geciren D0 = 35        0.9836     130.0    26.99    7.78  0.7495
+  b) Gauss alcak geciren D0 = 50        0.9843     121.2    27.30    8.26  0.6757
+  b) Gauss alcak geciren D0 = 80        0.9754     185.3    25.45   10.73  0.5247
+  c) en buyuk %2 harmonik               0.9677     244.2    24.25   10.68  0.6213
+  c) en buyuk %5 harmonik               0.9724     207.5    24.96   10.71  0.5497
+  c) en buyuk %10 harmonik              0.9675     244.1    24.26   12.18  0.4663
+  (karsilastirma) uzaysal medyan 3x3    0.9800     151.2    26.34    9.31  0.5981
+
+Gurultu: tuz-biber %5 (kahve, 256 x 256)
+  yontem                                 ZMNCC       MSE     PSNR     MAE    SSIM
+  gurultulu resim (islem yok)           0.8765    1049.5    17.92    6.41  0.3652
+  a) filtresiz ters DFT                 0.8765    1049.5    17.92    6.41  0.3652
+  b) Gauss alcak geciren D0 = 20        0.9723     233.8    24.44    9.79  0.7277
+  b) Gauss alcak geciren D0 = 35        0.9793     169.0    25.85    8.32  0.6923
+  b) Gauss alcak geciren D0 = 50        0.9756     188.9    25.37    7.90  0.6222
+  b) Gauss alcak geciren D0 = 80        0.9557     334.5    22.89    7.79  0.5155
+  c) en buyuk %2 harmonik               0.9633     281.5    23.64   11.85  0.5659
+  c) en buyuk %5 harmonik               0.9583     313.4    23.17   13.39  0.4342
+  c) en buyuk %10 harmonik              0.9455     408.1    22.02   15.16  0.3626
+  (karsilastirma) uzaysal medyan 3x3    0.9948      39.8    32.14    2.17  0.9444
+
+Olcutlerin parlaklik ve kontrast degisimine tepkisi (orijinal ile 0.6 * I + 60 arasinda):
+                                         ZMNCC       MSE     PSNR     MAE    SSIM
+  0.6 * I + 60                          1.0000    1069.9    17.84   28.05  0.8139
+  2 piksel saga kayma                   0.9458     413.1    21.97    9.35  0.6950
+
+Yorum:
+- Filtresiz ters DFT gurultulu resmi aynen geri verir (DFT kayipsiz): gurultu harmoniklerde
+  saklanmaya devam eder. Orijinale yaklasmak icin ters donusumden once gurultunun yogun oldugu
+  yuksek frekanslar bastirilmalidir.
+- Gauss gurultusunde Gauss alcak geciren filtre ZMNCC'yi ve PSNR'yi belirgin artirir; D0 cok
+  kucukse resim bulaniklasir (kenarlar kaybolur), cok buyukse gurultu kalir.
+- En iyi D0 olcute gore degisiyor: ZMNCC ve PSNR D0 = 35-50'yi, SSIM D0 = 20-35'i seciyor.
+- Harmonik esikleme (en buyuk %p'yi tutmak) Gauss alcak geciren kadar iyi degil: gurultu
+  harmonikleri de buyuk olabildigi icin tutulanlarin arasina karisiyor.
+- Tuz-biber gurultusunde alcak geciren filtre de iyilestiriyor (PSNR 17.9 -> 25.9) ama tek
+  piksellik 0/255 darbelerini silmiyor, cevresine yayip lekeye ceviriyor: MAE 6.4'ten 8.3'e
+  cikiyor (daha cok piksel biraz bozuluyor). Uzaysal medyan bu gurultude cok daha iyi
+  (PSNR 32.1, SSIM 0.94); frekans uzayi bu gurultu tipi icin uygun degil.
+
+Olcutlerin avantaj ve dezavantajlari:
+  ZMNCC : + ortalama cikarilip normalize edildigi icin parlaklik ve kontrast degisimine duyarsiz
+            (0.6 I + 60 icin 1.0000); yapisal benzerligi olcer, -1..1 araligi yorumu kolay.
+          - Ayni sebeple parlaklik hatasini goremez; yerel bozulmalari tek sayida ortalar.
+  MSE   : + basit, hizli, turevlenebilir; piksel piksel hata.
+          - Olcegi resme bagli; parlaklik kaymasina ve 2 piksellik kaymaya bile cok duyarli,
+            insan algisiyla iliskisi zayif.
+  PSNR  : + MSE'nin dB cinsinden hali, farkli resimler arasinda karsilastirmasi kolay.
+          - MSE'nin butun zayifliklarini tasir.
+  MAE   : + ortalama mutlak hata, buyuk hatalara MSE kadar duyarli degil (aykiri degere dayanikli).
+            Tuz-biber orneginde MSE iyilesme gosterirken MAE kotulesme gosteriyor: olcutler ayni
+            sonucu farkli yorumlayabilir, tek olcute bakmak yaniltici olabilir.
+          - Yine piksel bazli, yapiyi gormez.
+  SSIM  : + parlaklik, kontrast ve yapiyi ayri ayri olcer; insan algisina en yakin olcut.
+          - Hesabi daha agir, pencere boyutuna bagli; kaymaya karsi yine duyarli.
+Ciktilar: g9_geri_donus.png, g9_metrikler.csv
